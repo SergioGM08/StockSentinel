@@ -1,0 +1,39 @@
+[project]
+name = "stocksentinel"
+version = "0.1.0"
+description = "Previsión de demanda y optimización de stock para comercio pequeño (porfolio)."
+requires-python = ">=3.12"
+
+# --- Ruff: formato y reglas de estilo ------------------------------------------
+# Lo ejecuta el hook de Claude Code (.claude/hooks/ruff_hook.py) tras cada
+# edición de un .py, y se puede lanzar a mano con:
+#   ruff format . && ruff check --fix .
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["data", "output", ".venv"]
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle (errores de estilo PEP 8)
+    "W",   # pycodestyle (avisos)
+    "F",   # pyflakes (imports sin usar, nombres indefinidos...)
+    "I",   # orden de imports
+    "B",   # bugbear (errores típicos)
+    "UP",  # sintaxis moderna de Python
+    "D",   # docstrings
+]
+ignore = [
+    "E501",  # la longitud de línea la resuelve el formateador
+    "D105",  # métodos mágicos sin docstring
+    "D107",  # __init__ sin docstring
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["D"]
+
+[tool.ruff.format]
+quote-style = "double"
