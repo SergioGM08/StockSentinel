@@ -1,0 +1,17 @@
+nivel,modelo,wape
+sku_tienda_semana,holt_winters,0.3995
+sku_tienda_semana,lightgbm,0.3060
+sku_tienda_semana,media_movil_4,0.3442
+sku_tienda_semana,naive_estacional,0.5507
+tienda_categoria_semana,holt_winters,0.0750
+tienda_categoria_semana,lightgbm,0.0630
+tienda_categoria_semana,media_movil_4,0.0676
+tienda_categoria_semana,naive_estacional,0.1234
+tienda_semana,holt_winters,0.0554
+tienda_semana,lightgbm,0.0487
+tienda_semana,media_movil_4,0.0508
+tienda_semana,naive_estacional,0.0814
+total_semana,holt_winters,0.0434
+total_semana,lightgbm,0.0419
+total_semana,media_movil_4,0.0437
+total_semana,naive_estacional,0.0681
