@@ -1,0 +1,23 @@
+{
+  "fecha_ejecucion": "2026-12-08T13:20:16",
+  "ultima_venta": "2016-05-22",
+  "tablas": {
+    "dim_fecha": 1967,
+    "dim_producto": 500,
+    "dim_tienda": 3,
+    "dim_modelo": 4,
+    "dim_politica": 6,
+    "fact_ventas": 2609308,
+    "fact_simulacion_stock": 468000,
+    "fact_pedido": 477000,
+    "fact_prevision": 336000
+  },
+  "modelo_campeon": "lightgbm",
+  "politica_objetivo": "Servicio 95 %",
+  "control_p95": {
+    "servicio_ciclo": 0.9627532820149911,
+    "fill_rate": 0.9827649723765357,
+    "stock_medio": 119201.77300282045,
+    "coste_total": 64687.783314067085
+  }
+}
