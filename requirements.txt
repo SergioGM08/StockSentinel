@@ -1,0 +1,12 @@
+# Versiones fijadas y probadas con Python 3.12/3.13
+pandas==2.2.3
+numpy==2.2.6
+pyarrow==19.0.1
+scipy==1.15.2
+scikit-learn==1.6.1
+statsmodels==0.14.4
+lightgbm==4.6.0
+joblib==1.4.2
+matplotlib==3.10.1
+pytest==8.3.4
+ruff==0.17.6
