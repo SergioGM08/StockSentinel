@@ -320,7 +320,7 @@ Política por defecto: en las páginas 1 y 2, en lugar de un segmentador de pol�
 
 ### Página 3 · Qué esperamos vender
 - **Titular:** `Título Producto`. Segmentadores: producto (con búsqueda y selección única) y tienda. El modelo va fijado con un filtro de página (campeón), sin segmentador.
-- **Líneas con banda:** "Vendido" (`Real backtest`), "Lo más probable" (`Previsión P50`) y "Rango probable", que es una banda entre P50 y P95 (medidas `SUM(prev_p95)`; en Power BI, usa el área de error del gráfico de líneas o un área apilada). Sombrea las semanas futuras.
+- **Líneas con banda:** "Vendido" (`Real backtest`), "Lo más probable" (`Previsión P50`) y "Rango probable", que es una banda entre P50 y P95 (medida `Previsión P95` = `SUM(prev_p95)`, carpeta 2 Precisión; en Power BI, usa el área de error del gráfico de líneas o un área apilada). Sombrea las semanas futuras.
 - **Tabla "Próximas 4 semanas":** columnas "Lo más probable" (P50) y "Para ir seguros" (P95), con filtro `tipo = "futuro"`.
 - **Texto "Sobre este producto"**, con la categoría, el grupo ABC y si sus ventas son regulares (`patron_demanda`) explicados en una frase.
 
