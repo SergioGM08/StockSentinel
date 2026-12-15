@@ -303,6 +303,10 @@ Título Fiabilidad =
 
 Cómo poner un título dinámico: selecciona el visual, ve a **Formato → General → Título → Texto → fx**, elige "Valor del campo" y la medida. Para el titular grande de la página, usa una **tarjeta (nueva)** sin etiqueta y con la medida de título, a 28 pt.
 
+**Textos de ayuda (carpeta `6 Ayuda`).** Hay una medida de texto `Ayuda <medida>` por cada tarjeta (por ejemplo `Ayuda WAPE`, `Ayuda Fill rate`, `Ayuda Días de cobertura`). Cada una explica en lenguaje sencillo qué es la cifra, cómo se lee y qué valor es bueno, y termina con el valor actual ("Ahora: 30,6 %."). Respetan los filtros del visual. Para usarlas:
+- **Al pasar el ratón por la tarjeta:** arrastra la medida `Ayuda …` al pozo **Información sobre herramientas** del visual.
+- **En el icono "?" del encabezado:** Formato → General → Iconos del encabezado → activa **Ayuda**, y en su texto pulsa **fx** → Valor del campo → la medida `Ayuda …` (si tu versión no muestra **fx** ahí, usa el pozo de información sobre herramientas).
+
 Política por defecto: en las páginas 1 y 2, en lugar de un segmentador de política, pon un **filtro de página** `dim_politica[tipo] = "servicio_calibrado"`. El usuario de operaciones no tiene que elegir método.
 
 ### Página 1 · Esta semana
