@@ -6,6 +6,36 @@ cosa.
 
 ---
 
+## 2026-12-15 · Lectura de la P95, títulos de tarjetas y proyecto .pbip
+
+### Resumen
+
+Tres retoques para que el informe se lea sin abrir el panel de filtros y para
+versionarlo en GitHub. No cambia ningún dato ni ninguna cifra de control.
+
+- **P95 en la página 4.** La línea P95 sumaba el P95 de cada SKU y, con todos los
+  productos, salía muy por encima del P50 (unos 50 k frente a 30 k). Sumar
+  cuantiles no da el cuantil del total, así que esa cifra no es "la previsión
+  prudente de la tienda". Nueva medida `Previsión P95 (un SKU)` (carpeta 2
+  Precisión): `IF ( HASONEVALUE ( dim_producto[sku_id] ), [Previsión P95] )`. El
+  gráfico usa esta medida, así que la línea P95 solo aparece al elegir un producto
+  (por drill-through o con el segmentador). En la tabla de las próximas 4 semanas
+  se mantiene la suma, pero la columna se titula "P95 suma SKU".
+- **Títulos de tarjetas.** El nombre del campo en el visual dice qué filtro lleva:
+  "Productos urgentes (tienda-SKU)" en la página 1, y "Ahorro vs regla simple ($)
+  (política calibrada)" y "Nivel de servicio de ciclo (política calibrada)" en la
+  página 3.
+- **Proyecto .pbip.** El informe se guarda también como proyecto de Power BI
+  (`PowerBI/StockSentinel.pbip`, con `StockSentinel.Report/` y
+  `StockSentinel.SemanticModel/`). Son ficheros de texto (JSON y TMDL), así que
+  los cambios de medidas y visuales se ven en GitHub. No se suben la caché con los
+  datos importados (`.pbi/cache.abf`, unos 30 MB) ni la configuración local
+  (`.pbi/localSettings.json`): al abrir el .pbip, Power BI vuelve a cargar los
+  Parquet de la ruta del parámetro `RutaPowerBI`, que hay que cambiar si el
+  proyecto está en otra carpeta. El `.pbix` sigue fuera del repositorio.
+
+---
+
 ## 2026-12-15 · Filtros del informe de Power BI
 
 ### Resumen
@@ -21,8 +51,9 @@ configuración correcta y se han añadido las cifras de control del informe a
 |---|---|
 | 1 · Resumen | Filtro de página servicio_calibrado + campeón; "SKU en riesgo (< plazo)" sustituida por `Productos urgentes` (23); líneas con las últimas 16 semanas por filtrado avanzado (el filtro relativo deja el gráfico vacío porque los datos acaban en 2016); título de columnas escrito a mano |
 | 2 · Precisión | `es_campeon` pasa de filtro de página a filtro de visual en las 4 tarjetas, para que las barras comparen los 4 modelos |
-| 3 · Política | Sin filtro de política en la página; servicio_calibrado solo en la tarjeta "Nivel de servicio de ciclo"; barras por `etiqueta` |
-| 4 · Detalle por SKU | Drill-through con `sku_id` + `tienda_id`; `Previsión P95` como banda o tercera línea; tarjeta multifila en lugar de cuadros de texto vacíos |
+| 3 · Política | Sin filtro de política en la página; servicio_calibrado solo en las tarjetas "Nivel de servicio de ciclo" y "Ahorro vs regla simple ($)" (esta sumaba las 6 políticas y daba −$670 k; ahora $19 k); barras por `etiqueta` |
+| 4 · Detalle por SKU | Drill-through con `sku_id` + `tienda_id`; P95 como tercera línea del gráfico |
+| Todas | Borrados 4 cuadros de texto vacíos (uno por página) que tapaban parte de los gráficos |
 
 **Cifras de control** con los filtros bien puestos: pedido $71,6 k / 34.536 uds,
 fill rate 98,3 %, servicio de ciclo 96,3 %, WAPE 30,6 %, mejora frente a la media
