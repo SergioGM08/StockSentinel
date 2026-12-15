@@ -2,8 +2,8 @@
 
 [Español](#español) · [English](#english)
 
-<!-- Captura principal del informe: guardar en docs/img/ y quitar el comentario.
-![Informe de StockSentinel](docs/img/informe_1_esta_semana.png)
+<!-- Captura principal del informe (página 1 · Resumen ejecutivo): guardar en docs/img/ y quitar el comentario.
+![Informe de StockSentinel](docs/img/informe_1_resumen.png)
 -->
 
 ---
@@ -70,29 +70,42 @@ Todas las cifras son de un año de test que los modelos no vieron al entrenar.
 
 ### Informe de Power BI
 
-Cinco páginas, escritas para quien hace los pedidos y no para analistas
-(la última página traduce los términos técnicos).
+Cuatro páginas. Cada una empieza con un titular que dice la conclusión, y cada
+tarjeta explica su cifra en lenguaje sencillo al pasar el ratón por encima.
 
 | Página | Para qué sirve |
 |---|---|
-| 1 · Esta semana | Resumen: pedido recomendado, productos urgentes, servicio y acierto |
-| 2 · Qué pedir | Lista de productos por urgencia, con cuánto pedir y cuánto cuesta |
-| 3 · Qué esperamos vender | Previsión de un producto con su rango probable (P50 a P95) |
-| 4 · Por qué pedimos así | Stock y coste de la política recomendada frente a las alternativas |
-| 5 · Fiabilidad | Acierto de cada modelo y según la antelación |
+| 1 · Resumen ejecutivo | Cuánto pedir este lunes, cuántos productos se agotarán antes de que llegue el pedido, servicio a los clientes y acierto de la previsión |
+| 2 · Previsión y precisión | Cuánto se equivoca la previsión, cuánto mejora a la media móvil y cómo crece el error con la antelación |
+| 3 · Política de pedido y stock | Stock y coste de la política recomendada frente a la regla simple y las demás alternativas, a igual servicio |
+| 4 · Detalle por SKU | Un producto en una tienda: stock, días que aguanta, cuánto pedir y previsión con su rango probable (P50 a P95). Se elige el producto con los segmentadores de la propia página (también admite *Obtener detalles* desde un visual que muestre el SKU) |
 
 <!-- CAPTURAS: guardar en docs/img/ con estos nombres y quitar los comentarios.
-![Página 1 · Esta semana](docs/img/informe_1_esta_semana.png)
-![Página 2 · Qué pedir](docs/img/informe_2_que_pedir.png)
-![Página 3 · Qué esperamos vender](docs/img/informe_3_prevision.png)
-![Página 4 · Por qué pedimos así](docs/img/informe_4_por_que.png)
-![Página 5 · Fiabilidad](docs/img/informe_5_fiabilidad.png)
+![Página 1 · Resumen ejecutivo](docs/img/informe_1_resumen.png)
+![Página 2 · Previsión y precisión](docs/img/informe_2_prevision.png)
+![Página 3 · Política de pedido y stock](docs/img/informe_3_politica.png)
+![Página 4 · Detalle por SKU](docs/img/informe_4_detalle_sku.png)
 -->
 
 *(Capturas del informe: pendientes.)*
 
-Guía del modelo de datos, medidas DAX y diseño de cada página:
-[PowerBI/guia_modelo_powerbi.md](PowerBI/guia_modelo_powerbi.md).
+- Qué hace cada visual y qué historia cuenta: [docs/informe_powerbi.md](docs/informe_powerbi.md).
+- Modelo de datos, medidas DAX y diseño de cada página:
+  [PowerBI/guia_modelo_powerbi.md](PowerBI/guia_modelo_powerbi.md).
+
+#### Abrir el informe
+
+El informe está guardado como proyecto de Power BI
+([PowerBI/StockSentinel.pbip](PowerBI/StockSentinel.pbip)): son ficheros de texto,
+así que las páginas, los visuales y las medidas se pueden leer en GitHub. El
+proyecto **no lleva los datos**, así que hay que generarlos antes de abrirlo:
+
+1. Ejecuta el pipeline (ver [Ejecución](#ejecución)) para crear `output/powerbi/*.parquet`.
+2. Abre `PowerBI/StockSentinel.pbip` con Power BI Desktop.
+3. En **Transformar datos → Editar parámetros**, cambia **RutaPowerBI** a la carpeta
+   `output\powerbi\` de tu copia del proyecto (con la barra `\` al final). El valor
+   que trae es la ruta del ordenador del autor, que no existirá en el tuyo.
+4. Pulsa **Actualizar**.
 
 ---
 
@@ -168,7 +181,7 @@ tests/             # tests de previsión y política
 output/prevision/  # métricas del backtest
 output/politica/   # comparación de políticas
 output/powerbi/    # modelo en estrella para Power BI
-PowerBI/           # informe y guía del modelo
+PowerBI/           # informe (proyecto .pbip) y guías del modelo y de las vistas
 .claude/           # hook de ruff y skill regenerar-y-validar (Claude Code)
 docs/              # metodología, decisiones y registro de cambios
 ```
@@ -176,10 +189,13 @@ docs/              # metodología, decisiones y registro de cambios
 ### Documentación
 
 - [docs/prevision.md](docs/prevision.md): datos, modelos, backtest, métricas y resultados.
+- [docs/estudio_modelos.md](docs/estudio_modelos.md): estudio comparativo de los modelos de previsión.
 - [docs/politica_pedido.md](docs/politica_pedido.md): política de pedido, simulación,
   comparación a igual servicio y preguntas típicas de entrevista.
+- [docs/informe_powerbi.md](docs/informe_powerbi.md): qué hace cada visual del informe y qué historia cuenta.
 - [docs/cambios.md](docs/cambios.md): registro de cambios y su impacto en las cifras.
-- [PowerBI/guia_modelo_powerbi.md](PowerBI/guia_modelo_powerbi.md): modelo de Power BI y cifras de control.
+- [PowerBI/guia_modelo_powerbi.md](PowerBI/guia_modelo_powerbi.md): modelo de Power BI, medidas,
+  diseño de las páginas y cifras de control.
 
 ### Limitaciones
 
@@ -261,29 +277,42 @@ All figures come from a test year the models never saw during training.
 
 ### Power BI report
 
-Five pages, written for the person placing orders rather than for analysts
-(the last page translates the technical terms). The report is in Spanish.
+Four pages. Each one opens with a headline that states the conclusion, and each
+card explains its figure in plain words when you hover over it. The report is in Spanish.
 
 | Page | Purpose |
 |---|---|
-| 1 · This week | Summary: recommended order, urgent products, service and accuracy |
-| 2 · What to order | Products ranked by urgency, with how much to order and what it costs |
-| 3 · What we expect to sell | Forecast for one product with its likely range (P50 to P95) |
-| 4 · Why we order this way | Stock and cost of the recommended policy against the alternatives |
-| 5 · Reliability | Accuracy of each model and by forecast horizon |
+| 1 · Executive summary (*Resumen ejecutivo*) | How much to order this Monday, how many products will run out before the order arrives, customer service and forecast accuracy |
+| 2 · Forecast and accuracy (*Previsión y precisión*) | How far off the forecast is, how much it improves on the moving average and how the error grows with the horizon |
+| 3 · Ordering policy and stock (*Política de pedido y stock*) | Stock and cost of the recommended policy against the simple rule and the other alternatives, at the same service level |
+| 4 · SKU detail (*Detalle por SKU*) | One product in one store: stock, days it will last, how much to order and the forecast with its likely range (P50 to P95). The product is picked with the page's own slicers (*Drill through* also works from any visual that shows the SKU) |
 
 <!-- SCREENSHOTS: save them in docs/img/ with these names and remove the comment.
-![Page 1 · This week](docs/img/informe_1_esta_semana.png)
-![Page 2 · What to order](docs/img/informe_2_que_pedir.png)
-![Page 3 · What we expect to sell](docs/img/informe_3_prevision.png)
-![Page 4 · Why we order this way](docs/img/informe_4_por_que.png)
-![Page 5 · Reliability](docs/img/informe_5_fiabilidad.png)
+![Page 1 · Executive summary](docs/img/informe_1_resumen.png)
+![Page 2 · Forecast and accuracy](docs/img/informe_2_prevision.png)
+![Page 3 · Ordering policy and stock](docs/img/informe_3_politica.png)
+![Page 4 · SKU detail](docs/img/informe_4_detalle_sku.png)
 -->
 
 *(Report screenshots: coming soon.)*
 
-Data model, DAX measures and page design (in Spanish):
-[PowerBI/guia_modelo_powerbi.md](PowerBI/guia_modelo_powerbi.md).
+- What each visual does and the story it tells (in Spanish): [docs/informe_powerbi.md](docs/informe_powerbi.md).
+- Data model, DAX measures and page design (in Spanish):
+  [PowerBI/guia_modelo_powerbi.md](PowerBI/guia_modelo_powerbi.md).
+
+#### Opening the report
+
+The report is saved as a Power BI project
+([PowerBI/StockSentinel.pbip](PowerBI/StockSentinel.pbip)): it is made of text
+files, so its pages, visuals and measures can be read on GitHub. The project
+**does not include the data**, so you need to generate it before opening it:
+
+1. Run the pipeline (see [Running it](#running-it)) to create `output/powerbi/*.parquet`.
+2. Open `PowerBI/StockSentinel.pbip` in Power BI Desktop.
+3. In **Transform data → Edit parameters**, set **RutaPowerBI** to the
+   `output\powerbi\` folder of your copy of the project (ending with `\`). The value
+   it comes with is the path on the author's computer, which will not exist on yours.
+4. Click **Refresh**.
 
 ---
 
@@ -360,7 +389,7 @@ tests/             # forecasting and policy tests
 output/prevision/  # backtest metrics
 output/politica/   # policy comparison
 output/powerbi/    # star schema for Power BI
-PowerBI/           # report and data model guide
+PowerBI/           # report (.pbip project) and guides to the model and pages
 .claude/           # ruff hook and regenerar-y-validar skill (Claude Code)
 docs/              # methodology, decisions and change log
 ```
@@ -368,10 +397,13 @@ docs/              # methodology, decisions and change log
 ### Documentation (in Spanish)
 
 - [docs/prevision.md](docs/prevision.md): data, models, backtest, metrics and results.
+- [docs/estudio_modelos.md](docs/estudio_modelos.md): comparative study of the forecasting models.
 - [docs/politica_pedido.md](docs/politica_pedido.md): ordering policy, simulation,
   same-service comparison and typical interview questions.
+- [docs/informe_powerbi.md](docs/informe_powerbi.md): what each visual in the report does and the story it tells.
 - [docs/cambios.md](docs/cambios.md): change log and its effect on the figures.
-- [PowerBI/guia_modelo_powerbi.md](PowerBI/guia_modelo_powerbi.md): Power BI model and control figures.
+- [PowerBI/guia_modelo_powerbi.md](PowerBI/guia_modelo_powerbi.md): Power BI model, measures,
+  page design and control figures.
 
 ### Limitations
 
