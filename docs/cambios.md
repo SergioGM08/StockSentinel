@@ -6,6 +6,30 @@ cosa.
 
 ---
 
+## 2026-12-15 · Filtros del informe de Power BI
+
+### Resumen
+
+En la revisión del informe se vio que los filtros de página estaban puestos pero
+**sin ningún valor marcado**, así que las tarjetas sumaban las 6 políticas y los 4
+modelos. No cambia ningún dato ni ninguna medida: solo cómo se filtran las páginas.
+Se ha actualizado la guía de vistas (`PowerBI/guia_vistas_powerbi.html`) con la
+configuración correcta y se han añadido las cifras de control del informe a
+`PowerBI/guia_modelo_powerbi.md`.
+
+| Página | Cambio |
+|---|---|
+| 1 · Resumen | Filtro de página servicio_calibrado + campeón; "SKU en riesgo (< plazo)" sustituida por `Productos urgentes` (23); líneas con las últimas 16 semanas por filtrado avanzado (el filtro relativo deja el gráfico vacío porque los datos acaban en 2016); título de columnas escrito a mano |
+| 2 · Precisión | `es_campeon` pasa de filtro de página a filtro de visual en las 4 tarjetas, para que las barras comparen los 4 modelos |
+| 3 · Política | Sin filtro de política en la página; servicio_calibrado solo en la tarjeta "Nivel de servicio de ciclo"; barras por `etiqueta` |
+| 4 · Detalle por SKU | Drill-through con `sku_id` + `tienda_id`; `Previsión P95` como banda o tercera línea; tarjeta multifila en lugar de cuadros de texto vacíos |
+
+**Cifras de control** con los filtros bien puestos: pedido $71,6 k / 34.536 uds,
+fill rate 98,3 %, servicio de ciclo 96,3 %, WAPE 30,6 %, mejora frente a la media
+móvil +11 %, stock disponible 64.376 uds y 23 productos urgentes.
+
+---
+
 ## 2026-12-08 · Fiabilidad de la simulación de la política de pedido
 
 ### Resumen
