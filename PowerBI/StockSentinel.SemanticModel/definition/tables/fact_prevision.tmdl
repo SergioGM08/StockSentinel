@@ -1,0 +1,125 @@
+table fact_prevision
+	lineageTag: 6966c710-8909-4b54-93fd-5dd8b4693066
+
+	column semana_key
+		dataType: int64
+		isHidden
+		lineageTag: 29989566-549a-4ad6-b80c-d0e733f139eb
+		summarizeBy: none
+		sourceColumn: semana_key
+
+	column producto_key
+		dataType: int64
+		isHidden
+		lineageTag: b1b27474-8693-4f85-adbb-03bb839c9fb5
+		summarizeBy: none
+		sourceColumn: producto_key
+
+	column tienda_key
+		dataType: int64
+		isHidden
+		lineageTag: f671f062-3fa9-4930-b95b-64d7ae23f459
+		summarizeBy: none
+		sourceColumn: tienda_key
+
+	column modelo_key
+		dataType: int64
+		isHidden
+		lineageTag: 392f7314-bd85-44eb-8e32-8b7f418a1fed
+		summarizeBy: none
+		sourceColumn: modelo_key
+
+	column fecha_origen
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: f60df834-5b1c-4003-8c9c-de2e22500237
+		summarizeBy: none
+		sourceColumn: fecha_origen
+
+		variation Variation
+			isDefault
+			relationship: b44d5ef6-8f90-45c8-a8ca-503a9c2ff545
+			defaultHierarchy: LocalDateTable_9b7c65d4-659e-4be2-b868-db640cbef57c.'Jerarquía de fechas'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
+
+	column horizonte_semanas
+		dataType: int64
+		lineageTag: 2705d1b4-c4f9-48c8-92d3-ae78bc0713a0
+		summarizeBy: sum
+		sourceColumn: horizonte_semanas
+
+		annotation SummarizationSetBy = Automatic
+
+	column tipo
+		dataType: string
+		lineageTag: 1bba5add-3977-42f2-8d2a-b58c52534b70
+		summarizeBy: none
+		sourceColumn: tipo
+
+		annotation SummarizationSetBy = Automatic
+
+	column fold
+		dataType: int64
+		lineageTag: 4d36d0b6-6d0d-41e4-80df-7403ce06cd91
+		summarizeBy: sum
+		sourceColumn: fold
+
+		annotation SummarizationSetBy = Automatic
+
+	column prev_p50
+		dataType: double
+		lineageTag: 29ad8293-57de-4308-99db-9016694afeb5
+		summarizeBy: sum
+		sourceColumn: prev_p50
+
+		annotation SummarizationSetBy = Automatic
+
+	column prev_p80
+		dataType: double
+		lineageTag: 1e5488fb-07ce-4c9b-bc75-ea4779dd0636
+		summarizeBy: sum
+		sourceColumn: prev_p80
+
+		annotation SummarizationSetBy = Automatic
+
+	column prev_p90
+		dataType: double
+		lineageTag: 0a562844-368f-44fd-8ddb-da567dc6dc37
+		summarizeBy: sum
+		sourceColumn: prev_p90
+
+		annotation SummarizationSetBy = Automatic
+
+	column prev_p95
+		dataType: double
+		lineageTag: ba1da884-8b36-4045-b59e-cc2e9681f296
+		summarizeBy: sum
+		sourceColumn: prev_p95
+
+		annotation SummarizationSetBy = Automatic
+
+	column unidades_reales
+		dataType: double
+		lineageTag: 820fa6f3-98b8-4f1e-89ab-ef98bd295779
+		summarizeBy: sum
+		sourceColumn: unidades_reales
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Horizonte de la previsión en lenguaje de operaciones.
+	column Antelación = IF ( fact_prevision[horizonte_semanas] = 1, "1 semana antes", fact_prevision[horizonte_semanas] & " semanas antes" )
+		dataType: string
+		lineageTag: e81f0e0e-d691-494f-9911-6b20f5151fd4
+		sortByColumn: horizonte_semanas
+
+	partition fact_prevision = m
+		mode: import
+		source =
+				let
+				    Origen = Parquet.Document(File.Contents(RutaPowerBI & "fact_prevision.parquet"))
+				in
+				    Origen
+

@@ -1,0 +1,60 @@
+table dim_producto
+	lineageTag: 07a4b46a-bce0-44bc-9d4e-4e8b2dec484a
+
+	column producto_key
+		dataType: int64
+		lineageTag: 64d541e4-47c0-4d6d-afbe-0c553949436d
+		summarizeBy: none
+		sourceColumn: producto_key
+
+	column sku_id
+		dataType: string
+		lineageTag: a0948c30-70db-4b6e-9659-34e6e565b662
+		sourceColumn: sku_id
+
+	column departamento
+		dataType: string
+		lineageTag: de808991-fa4f-4a43-95d5-a7475bcdfb58
+		sourceColumn: departamento
+
+	column categoria
+		dataType: string
+		lineageTag: 4c0cc835-1a64-4f3c-a065-2f92f9f134ba
+		sourceColumn: categoria
+
+	column precio_medio
+		dataType: double
+		lineageTag: 8e9a5c07-4352-4f80-b519-d1ba5318cc78
+		summarizeBy: none
+		sourceColumn: precio_medio
+
+	column coste_unitario
+		dataType: double
+		lineageTag: 5d3e4e00-5c9c-4d03-b29d-8ffc2cc2ef18
+		summarizeBy: none
+		sourceColumn: coste_unitario
+
+	column lead_time_semanas
+		dataType: int64
+		lineageTag: 64426853-1fe6-467b-942d-b3c7edf0c8e8
+		summarizeBy: none
+		sourceColumn: lead_time_semanas
+
+	column clase_abc
+		dataType: string
+		lineageTag: ffb223cd-d2b8-49a7-969e-d4c4422b5ef7
+		sourceColumn: clase_abc
+
+	column patron_demanda
+		dataType: string
+		lineageTag: d7f7eeea-a831-4843-88ee-0612057a5b3f
+		sourceColumn: patron_demanda
+
+	partition dim_producto = m
+		mode: import
+		source =
+				let
+				    Origen = Parquet.Document(File.Contents(RutaPowerBI & "dim_producto.parquet"))
+				in
+				    Origen
+

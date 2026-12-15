@@ -1,0 +1,120 @@
+table dim_fecha
+	lineageTag: de4daaba-87cf-4629-8730-cee4ac1223de
+	dataCategory: Time
+
+	column fecha_key
+		dataType: int64
+		isHidden
+		lineageTag: 3984f2be-456a-47a9-955e-e6ddaa763f99
+		summarizeBy: none
+		sourceColumn: fecha_key
+
+	column fecha
+		dataType: dateTime
+		isUnique
+		formatString: dd/mm/yyyy
+		lineageTag: 2720c55c-9d8b-490d-bca0-aebfd3965804
+		summarizeBy: none
+		sourceColumn: fecha
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
+
+	column dia_semana
+		dataType: string
+		lineageTag: 3b88dffb-f128-4fad-84a5-1a76b049f7b0
+		sourceColumn: dia_semana
+		sortByColumn: num_dia_semana
+
+	column num_dia_semana
+		dataType: int64
+		lineageTag: d213b52a-3920-4a04-bad0-a7aaf4ec7612
+		summarizeBy: none
+		sourceColumn: num_dia_semana
+
+	column semana_inicio
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 65a84eda-36e6-4a3a-94b0-3a2e5c993407
+		summarizeBy: none
+		sourceColumn: semana_inicio
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
+
+	column semana_iso
+		dataType: int64
+		lineageTag: 18f09710-9f8a-467b-b1bc-8c319584b8ac
+		summarizeBy: none
+		sourceColumn: semana_iso
+
+	column anio_iso
+		dataType: int64
+		lineageTag: 6885f9c1-01a7-4222-b5c9-c0bbf7dd45be
+		summarizeBy: none
+		sourceColumn: anio_iso
+
+	column mes
+		dataType: int64
+		lineageTag: cbd4d2af-4557-403c-9e67-391f250c866f
+		summarizeBy: none
+		sourceColumn: mes
+
+	column nombre_mes
+		dataType: string
+		lineageTag: 9bf20a20-a33a-42d0-8919-fce6c22bff7d
+		sourceColumn: nombre_mes
+		sortByColumn: mes
+
+	column trimestre
+		dataType: int64
+		lineageTag: 44e5dfb2-f469-4ffa-90ec-1c8d4e7b0922
+		summarizeBy: none
+		sourceColumn: trimestre
+
+	column anio
+		dataType: int64
+		lineageTag: 38e935c4-3445-40d4-8f6a-441a54764017
+		summarizeBy: none
+		sourceColumn: anio
+
+	column evento
+		dataType: string
+		lineageTag: cb19e940-b811-4e32-b865-e7e0004bbb64
+		sourceColumn: evento
+
+	column tipo_evento
+		dataType: string
+		lineageTag: 7519bef4-5631-4b6b-879f-63aff1faa9d2
+		sourceColumn: tipo_evento
+
+	column es_festivo
+		dataType: boolean
+		lineageTag: ac005f97-603f-4c17-b95b-41a2c3f7f847
+		sourceColumn: es_festivo
+
+	column snap_CA
+		dataType: boolean
+		lineageTag: 33032622-17af-4a5e-9af6-520d71b4b4de
+		sourceColumn: snap_CA
+
+	column snap_TX
+		dataType: boolean
+		lineageTag: 731d87f2-2cd9-4b9e-8ee1-40093486b89f
+		sourceColumn: snap_TX
+
+	column snap_WI
+		dataType: boolean
+		lineageTag: 72483060-daaa-4cda-859e-8fa3eecfabd3
+		sourceColumn: snap_WI
+
+	partition dim_fecha = m
+		mode: import
+		source =
+				let
+				    Origen = Parquet.Document(File.Contents(RutaPowerBI & "dim_fecha.parquet"))
+				in
+				    Origen
+

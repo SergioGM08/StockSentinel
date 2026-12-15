@@ -1,0 +1,6 @@
+/// Carpeta con los Parquet que escribe src/exportar. Cámbiala si mueves el proyecto.
+expression RutaPowerBI = "C:\Users\Sergio\Desktop\StockSentinel\output\powerbi\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 3330b614-838b-4b98-b838-6408668815d1
+
+	annotation PBI_ResultType = Text
+

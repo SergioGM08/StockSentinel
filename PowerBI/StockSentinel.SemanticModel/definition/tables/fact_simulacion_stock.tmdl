@@ -1,0 +1,93 @@
+table fact_simulacion_stock
+	lineageTag: 54a12f72-4c7b-4adb-a9f2-c77e2895e782
+
+	column semana_key
+		dataType: int64
+		isHidden
+		lineageTag: a043b5e5-4611-4cb2-a0c9-51522a782f01
+		summarizeBy: none
+		sourceColumn: semana_key
+
+	column producto_key
+		dataType: int64
+		isHidden
+		lineageTag: 75a30b59-ae73-4c1c-9c05-b296ecb0702a
+		summarizeBy: none
+		sourceColumn: producto_key
+
+	column tienda_key
+		dataType: int64
+		isHidden
+		lineageTag: b22542db-ac60-4642-b67c-ff2fc0005a4b
+		summarizeBy: none
+		sourceColumn: tienda_key
+
+	column politica_key
+		dataType: int64
+		isHidden
+		lineageTag: ddceb194-0f89-45c0-af82-f016aa570157
+		summarizeBy: none
+		sourceColumn: politica_key
+
+	column stock_inicial
+		dataType: double
+		lineageTag: 33a8c9ad-86a9-4439-8ccc-17f4ead71e92
+		sourceColumn: stock_inicial
+
+	column recepcion
+		dataType: double
+		lineageTag: a9451f5f-5ee3-4895-bc97-54751661f283
+		sourceColumn: recepcion
+
+	column demanda
+		dataType: double
+		lineageTag: 8defad38-a0ab-4ac3-965c-cee47a6ea104
+		sourceColumn: demanda
+
+	column unidades_servidas
+		dataType: double
+		lineageTag: 122e8172-b09e-41c4-8591-0a4e3a2e9b2f
+		sourceColumn: unidades_servidas
+
+	column unidades_perdidas
+		dataType: double
+		lineageTag: 27d4399e-9abd-4b1f-a4e1-4be51c668d1a
+		sourceColumn: unidades_perdidas
+
+	column stock_final
+		dataType: double
+		lineageTag: 36891d91-f4c0-4427-903d-77d3196c5d04
+		sourceColumn: stock_final
+
+	column pedido_emitido
+		dataType: double
+		lineageTag: 13deabb7-402d-4228-802b-84914a4f1d7f
+		sourceColumn: pedido_emitido
+
+	column stock_medio
+		dataType: double
+		lineageTag: 2311dc7b-b10a-4370-b159-6acddbc40478
+		summarizeBy: sum
+		sourceColumn: stock_medio
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column lanzado
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 172c3373-cece-478e-865d-0a260611ab8e
+		summarizeBy: none
+		sourceColumn: lanzado
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_simulacion_stock = m
+		mode: import
+		source =
+				let
+				    Origen = Parquet.Document(File.Contents(RutaPowerBI & "fact_simulacion_stock.parquet"))
+				in
+				    Origen
+
