@@ -33,6 +33,18 @@ table dim_modelo
 		dataType: string
 		lineageTag: ca8007ad-e4ab-4d10-8907-395e99b88790
 
+	/// Nombre legible del modelo para los gráficos (la columna modelo lleva el nombre interno).
+	column 'Nombre modelo' =
+			SWITCH ( dim_modelo[modelo],
+			    "naive_estacional", "Naive estacional",
+			    "media_movil_4", "Media móvil 4 sem.",
+			    "holt_winters", "Holt-Winters",
+			    "lightgbm", "LightGBM",
+			    dim_modelo[modelo] )
+		dataType: string
+		lineageTag: 8e5821a2-2e48-46a0-b3ad-abdbd2466a88
+		summarizeBy: none
+
 	partition dim_modelo = m
 		mode: import
 		source =

@@ -912,16 +912,6 @@ cultureInfo es-ES
 			          "tipo": {
 			            "State": "Generated"
 			          }
-			        },
-			        {
-			          "Política": {
-			            "State": "Suggested",
-			            "Source": {
-			              "Type": "External",
-			              "Agent": "PowerBI.VisualColumnRename"
-			            },
-			            "Weight": 0.9
-			          }
 			        }
 			      ]
 			    },
@@ -960,6 +950,16 @@ cultureInfo es-ES
 			        {
 			          "etiqueta": {
 			            "State": "Generated"
+			          }
+			        },
+			        {
+			          "Política": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
 			          }
 			        }
 			      ]
@@ -6466,75 +6466,25 @@ cultureInfo es-ES
 			          }
 			        }
 			      ]
+			    },
+			    "dim_modelo.nombre_modelo": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "dim_modelo",
+			          "ConceptualProperty": "Nombre modelo"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "nombre modelo": {
+			            "State": "Generated"
+			          }
+			        }
+			      ]
 			    }
 			  },
 			  "Relationships": {
-			    "fact_prevision_fecha_origen_me_has_fact_prevision_fecha_origen_día": {
-			      "Binding": {
-			        "ConceptualEntity": "fact_prevision"
-			      },
-			      "State": "Generated",
-			      "Roles": {
-			        "fact_prevision.fecha_origen.me": {
-			          "Target": {
-			            "Entity": "fact_prevision.fecha_origen.me"
-			          }
-			        },
-			        "fact_prevision.fecha_origen.día": {
-			          "Target": {
-			            "Entity": "fact_prevision.fecha_origen.día"
-			          }
-			        }
-			      },
-			      "Phrasings": [
-			        {
-			          "Attribute": {
-			            "Subject": {
-			              "Role": "fact_prevision.fecha_origen.me"
-			            },
-			            "Object": {
-			              "Role": "fact_prevision.fecha_origen.día"
-			            }
-			          },
-			          "State": "Generated",
-			          "Weight": 0.99,
-			          "ID": "me_have_días"
-			        },
-			        {
-			          "Attribute": {
-			            "Subject": {
-			              "Role": "fact_prevision.fecha_origen.día"
-			            },
-			            "Object": {
-			              "Role": "fact_prevision.fecha_origen.me"
-			            }
-			          },
-			          "State": "Generated",
-			          "Weight": 0.99,
-			          "ID": "días_have_me"
-			        },
-			        {
-			          "Preposition": {
-			            "Subject": {
-			              "Role": "fact_prevision.fecha_origen.día"
-			            },
-			            "Prepositions": [
-			              {
-			                "in": {
-			                  "State": "Generated"
-			                }
-			              }
-			            ],
-			            "Object": {
-			              "Role": "fact_prevision.fecha_origen.me"
-			            }
-			          },
-			          "State": "Generated",
-			          "Weight": 0.99,
-			          "ID": "días_are_in_me"
-			        }
-			      ]
-			    },
 			    "fact_prevision_fecha_origen_trimestre_has_fact_prevision_fecha_origen_me": {
 			      "Binding": {
 			        "ConceptualEntity": "fact_prevision"
@@ -7565,6 +7515,39 @@ cultureInfo es-ES
 			          "State": "Generated",
 			          "Weight": 0.99,
 			          "ID": "dim_fechas_have_fact_pedidos"
+			        }
+			      ]
+			    },
+			    "dim_modelo_has_nombre_modelo": {
+			      "Binding": {
+			        "ConceptualEntity": "dim_modelo"
+			      },
+			      "State": "Generated",
+			      "Roles": {
+			        "dim_modelo": {
+			          "Target": {
+			            "Entity": "dim_modelo"
+			          }
+			        },
+			        "dim_modelo.nombre_modelo": {
+			          "Target": {
+			            "Entity": "dim_modelo.nombre_modelo"
+			          }
+			        }
+			      },
+			      "Phrasings": [
+			        {
+			          "Attribute": {
+			            "Subject": {
+			              "Role": "dim_modelo"
+			            },
+			            "Object": {
+			              "Role": "dim_modelo.nombre_modelo"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "dim_modelos_have_nombre_modelos"
 			        }
 			      ]
 			    },
@@ -13010,6 +12993,72 @@ cultureInfo es-ES
 			          "State": "Generated",
 			          "Weight": 0.99,
 			          "ID": "dim_fechas_have_fechas"
+			        }
+			      ]
+			    },
+			    "fact_prevision_fecha_origen_me_has_fact_prevision_fecha_origen_día": {
+			      "Binding": {
+			        "ConceptualEntity": "fact_prevision"
+			      },
+			      "State": "Generated",
+			      "Roles": {
+			        "fact_prevision.fecha_origen.me": {
+			          "Target": {
+			            "Entity": "fact_prevision.fecha_origen.me"
+			          }
+			        },
+			        "fact_prevision.fecha_origen.día": {
+			          "Target": {
+			            "Entity": "fact_prevision.fecha_origen.día"
+			          }
+			        }
+			      },
+			      "Phrasings": [
+			        {
+			          "Attribute": {
+			            "Subject": {
+			              "Role": "fact_prevision.fecha_origen.me"
+			            },
+			            "Object": {
+			              "Role": "fact_prevision.fecha_origen.día"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "me_have_días"
+			        },
+			        {
+			          "Attribute": {
+			            "Subject": {
+			              "Role": "fact_prevision.fecha_origen.día"
+			            },
+			            "Object": {
+			              "Role": "fact_prevision.fecha_origen.me"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "días_have_me"
+			        },
+			        {
+			          "Preposition": {
+			            "Subject": {
+			              "Role": "fact_prevision.fecha_origen.día"
+			            },
+			            "Prepositions": [
+			              {
+			                "in": {
+			                  "State": "Generated"
+			                }
+			              }
+			            ],
+			            "Object": {
+			              "Role": "fact_prevision.fecha_origen.me"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "días_are_in_me"
 			        }
 			      ]
 			    }

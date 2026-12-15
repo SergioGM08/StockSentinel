@@ -23,11 +23,11 @@
                       "Entity": "dim_modelo"
                     }
                   },
-                  "Property": "modelo"
+                  "Property": "Nombre modelo"
                 }
               },
-              "queryRef": "dim_modelo.modelo",
-              "nativeQueryRef": "modelo",
+              "queryRef": "dim_modelo.Nombre modelo",
+              "nativeQueryRef": "Nombre modelo",
               "active": true
             }
           ]
@@ -93,5 +93,37 @@
       ]
     },
     "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "474b3193dbf13a675b51",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Medidas"
+              }
+            },
+            "Property": "WAPE"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "d5d778e8103f7de1d36b",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "dim_modelo"
+              }
+            },
+            "Property": "Nombre modelo"
+          }
+        },
+        "type": "Categorical"
+      }
+    ]
   }
 }

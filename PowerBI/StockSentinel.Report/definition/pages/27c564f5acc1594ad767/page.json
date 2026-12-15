@@ -6,24 +6,6 @@
   "height": 1080,
   "width": 1920,
   "filterConfig": {
-    "filters": [
-      {
-        "name": "14562b8694978794ccf2",
-        "ordinal": 0,
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "dim_politica"
-              }
-            },
-            "Property": "tipo"
-          }
-        },
-        "type": "Categorical",
-        "howCreated": "User"
-      }
-    ],
     "filterSortOrder": "Custom"
   }
 }
