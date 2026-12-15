@@ -21,8 +21,8 @@ configuración correcta y se han añadido las cifras de control del informe a
 |---|---|
 | 1 · Resumen | Filtro de página servicio_calibrado + campeón; "SKU en riesgo (< plazo)" sustituida por `Productos urgentes` (23); líneas con las últimas 16 semanas por filtrado avanzado (el filtro relativo deja el gráfico vacío porque los datos acaban en 2016); título de columnas escrito a mano |
 | 2 · Precisión | `es_campeon` pasa de filtro de página a filtro de visual en las 4 tarjetas, para que las barras comparen los 4 modelos |
-| 3 · Política | Sin filtro de política en la página; servicio_calibrado solo en la tarjeta "Nivel de servicio de ciclo"; barras por `etiqueta` |
-| 4 · Detalle por SKU | Drill-through con `sku_id` + `tienda_id`; `Previsión P95` como banda o tercera línea; tarjeta multifila en lugar de cuadros de texto vacíos |
+| 3 · Política | Sin filtro de política en la página; servicio_calibrado como filtro de visual en las tarjetas "Nivel de servicio de ciclo" y "Ahorro vs regla simple ($)" (pasa a $19 k); barras por `etiqueta` |
+| 4 · Detalle por SKU | Drill-through con `sku_id` + `tienda_id`; `Previsión P95` como banda o tercera línea; se borran los 4 cuadros de texto vacíos |
 
 **Cifras de control** con los filtros bien puestos: pedido $71,6 k / 34.536 uds,
 fill rate 98,3 %, servicio de ciclo 96,3 %, WAPE 30,6 %, mejora frente a la media
