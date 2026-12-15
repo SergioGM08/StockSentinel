@@ -356,12 +356,16 @@ Política por defecto: en las páginas 1 y 2, en lugar de un segmentador de pol�
 6. **Comparar ventas con previsión** usando `fact_ventas` en lugar de `unidades_reales`: los granos y los periodos no casan.
 7. **Columnas numéricas arrastradas directamente:** no se agregan, porque las medidas implícitas están desactivadas. Usa medidas.
 8. **Moneda:** todo va en dólares. Si cambias el formato, cámbialo en la medida, no en el visual.
+9. **Filtro sin valor marcado:** un filtro de página o de visual que está en el panel pero sin ninguna casilla marcada no filtra nada. Mira que su cabecera diga "es servicio_calibrado" o "es True".
+10. **Filtro de fecha relativa:** cuenta desde hoy, y los datos acaban en mayo de 2016, así que deja el visual vacío. Para "últimas 16 semanas" usa filtrado avanzado en `semana_inicio` (≥ 01/02/2016).
 
 ---
 
 ## 7. Comprobación rápida
 
 Si después de tocar algo dudas, crea una tabla con `dim_politica[etiqueta]` y las medidas de política. Con "Servicio 95 %" debe salir **96,3 % de servicio de ciclo, 98,3 % de fill rate, 119,2 k$ de stock medio y 64,7 k$ de coste total** (son las cifras `control_p95` de `output/powerbi/_metadata.json`). En precisión, lightgbm debe dar **30,6 % de WAPE**. Si no salen esas cifras, revisa los filtros del visual o de la página.
+
+En el informe de 4 páginas (`guia_vistas_powerbi.html`), con los filtros bien puestos deben salir: **pedido recomendado $71,6 k / 34.536 uds, 23 productos urgentes, stock disponible 64.376 uds, fill rate 98,3 %, servicio de ciclo 96,3 %, WAPE 30,6 % y mejora frente a la media móvil +11 %**.
 
 ## 8. Actualizar los datos
 
