@@ -324,8 +324,8 @@ Política por defecto: en las páginas 1 y 2, en lugar de un segmentador de pol�
 
 ### Página 3 · Qué esperamos vender
 - **Titular:** `Título Producto`. Segmentadores: producto (con búsqueda y selección única) y tienda. El modelo va fijado con un filtro de página (campeón), sin segmentador.
-- **Líneas con banda:** "Vendido" (`Real backtest`), "Lo más probable" (`Previsión P50`) y "Rango probable", que es una banda entre P50 y P95 (medida `Previsión P95` = `SUM(prev_p95)`, carpeta 2 Precisión; en Power BI, usa el área de error del gráfico de líneas o un área apilada). Sombrea las semanas futuras.
-- **Tabla "Próximas 4 semanas":** columnas "Lo más probable" (P50) y "Para ir seguros" (P95), con filtro `tipo = "futuro"`.
+- **Líneas con banda:** "Vendido" (`Real backtest`), "Lo más probable" (`Previsión P50`) y "Rango probable", que es una banda entre P50 y P95 (medida `Previsión P95 (un SKU)`, carpeta 2 Precisión, que devuelve `Previsión P95` = `SUM(prev_p95)` solo cuando hay un único `sku_id` en contexto y deja la línea en blanco con varios: sumar el P95 de muchos productos no da el P95 del total, sale muy por encima). En Power BI, usa el área de error del gráfico de líneas o un área apilada. Sombrea las semanas futuras.
+- **Tabla "Próximas 4 semanas":** columnas "Lo más probable" (P50) y "Para ir seguros" (P95), con filtro `tipo = "futuro"`. Con todos los productos, la columna P95 es la **suma** del P95 de cada SKU (en el informe se titula "P95 suma SKU"), no un P95 del total.
 - **Texto "Sobre este producto"**, con la categoría, el grupo ABC y si sus ventas son regulares (`patron_demanda`) explicados en una frase.
 
 ### Página 4 · Por qué pedimos así
