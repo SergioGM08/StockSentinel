@@ -1,0 +1,55 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "name": "531497e90e86dad82f8a",
+  "position": {
+    "x": 1450.0571428571429,
+    "y": 43.885714285714286,
+    "z": 2000,
+    "height": 85.1231527093596,
+    "width": 184.43349753694579,
+    "tabOrder": 1000
+  },
+  "visual": {
+    "visualType": "slicer",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_tienda"
+                    }
+                  },
+                  "Property": "tienda_id"
+                }
+              },
+              "queryRef": "dim_tienda.tienda_id",
+              "nativeQueryRef": "Tienda",
+              "active": true,
+              "displayName": "Tienda"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "data": [
+        {
+          "properties": {
+            "mode": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Dropdown'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

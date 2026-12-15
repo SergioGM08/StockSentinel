@@ -25,6 +25,11 @@ output/powerbi/_metadata_anterior.json
 # el informe esté terminado, para no guardar versiones intermedias en el historial.
 PowerBI/*.pbix
 
+# Proyecto .pbip: se versiona la definición (JSON/TMDL), no la caché con los datos
+# importados (~30 MB) ni la configuración local de cada equipo.
+**/.pbi/cache.abf
+**/.pbi/localSettings.json
+
 # Notas personales de trabajo
 como_trabajar.md
 

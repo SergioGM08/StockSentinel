@@ -1,0 +1,60 @@
+table dim_politica
+	lineageTag: 787af8ea-afff-48c4-94a0-7fc89857b506
+
+	column politica_key
+		dataType: int64
+		lineageTag: d1a41b54-070b-4f0d-bded-6a8744a67509
+		summarizeBy: none
+		sourceColumn: politica_key
+
+	column tipo
+		dataType: string
+		lineageTag: 0acd36fa-bc25-4930-9eb4-92005e611b56
+		sourceColumn: tipo
+
+	column cuantil_objetivo
+		dataType: double
+		lineageTag: 0ed0e3b8-b554-4f2d-a443-311423a86ce1
+		summarizeBy: none
+		sourceColumn: cuantil_objetivo
+
+	column etiqueta
+		dataType: string
+		lineageTag: 824d4ac9-dc72-4fba-b64c-2629696cc844
+		sourceColumn: etiqueta
+		sortByColumn: orden
+
+	column es_objetivo
+		dataType: boolean
+		lineageTag: 98ec3212-1645-4d5f-82cb-3c7288684027
+		sourceColumn: es_objetivo
+
+	column orden
+		dataType: int64
+		lineageTag: 9b6e94a9-40ff-46ec-b504-69949e61acce
+		summarizeBy: none
+		sourceColumn: orden
+
+	/// Nombre de la política en lenguaje de operaciones.
+	column 'Nombre operaciones' =
+			SWITCH ( dim_politica[tipo],
+			    "servicio_calibrado", "Método recomendado",
+			    "regla_simple", "Método anterior (media + 80 %)",
+			    "minimo_coste", "Máximo servicio",
+			    SWITCH ( dim_politica[cuantil_objetivo],
+			        0.5, "Pedir solo lo previsto",
+			        0.8, "Previsto + colchón pequeño",
+			        0.9, "Previsto + colchón medio",
+			        dim_politica[etiqueta] ) )
+		dataType: string
+		lineageTag: 0c974455-41ed-494d-b6fc-f57eb4fadaf6
+		sortByColumn: orden
+
+	partition dim_politica = m
+		mode: import
+		source =
+				let
+				    Origen = Parquet.Document(File.Contents(RutaPowerBI & "dim_politica.parquet"))
+				in
+				    Origen
+

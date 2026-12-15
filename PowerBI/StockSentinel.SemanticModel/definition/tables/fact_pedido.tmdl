@@ -1,0 +1,96 @@
+table fact_pedido
+	lineageTag: 538bbeaa-0309-4d69-850e-73b2599db5de
+
+	column fecha_pedido_key
+		dataType: int64
+		isHidden
+		lineageTag: 774b4699-37b4-4d17-aa70-4a34f4aa4d3e
+		summarizeBy: none
+		sourceColumn: fecha_pedido_key
+
+	column producto_key
+		dataType: int64
+		isHidden
+		lineageTag: 89a61376-1723-4675-9422-7382993aa44e
+		summarizeBy: none
+		sourceColumn: producto_key
+
+	column tienda_key
+		dataType: int64
+		isHidden
+		lineageTag: 004f4de8-81b9-496d-885a-85ebadc15eda
+		summarizeBy: none
+		sourceColumn: tienda_key
+
+	column politica_key
+		dataType: int64
+		isHidden
+		lineageTag: ea93f003-0590-4455-afef-4ea3b84636d2
+		summarizeBy: none
+		sourceColumn: politica_key
+
+	column modelo_key
+		dataType: int64
+		isHidden
+		lineageTag: 80174b91-dfe1-4986-97f3-68650d530015
+		summarizeBy: none
+		sourceColumn: modelo_key
+
+	column tipo
+		dataType: string
+		lineageTag: 19329fdb-aa18-4d94-a44a-88b99f5b016f
+		sourceColumn: tipo
+
+	column stock_disponible
+		dataType: double
+		lineageTag: c184255a-f372-4509-a050-c613d42558c4
+		sourceColumn: stock_disponible
+
+	column en_transito
+		dataType: double
+		lineageTag: 16150607-d60c-4ced-b6b7-b9b5db533e28
+		sourceColumn: en_transito
+
+	column demanda_prev_horizonte
+		dataType: double
+		lineageTag: f295af45-9a5b-4baa-b244-bae38c936699
+		sourceColumn: demanda_prev_horizonte
+
+	column demanda_diaria_p50
+		dataType: double
+		lineageTag: ceb7a2c7-ab5c-4496-96c1-84edfb1c48a9
+		sourceColumn: demanda_diaria_p50
+
+	column cuantil_aplicado
+		dataType: double
+		lineageTag: ad499166-c819-4129-a117-1fff71726295
+		sourceColumn: cuantil_aplicado
+
+	column stock_seguridad
+		dataType: double
+		lineageTag: 33652762-6d9d-4986-bcc7-292de84c69d1
+		sourceColumn: stock_seguridad
+
+	column nivel_objetivo
+		dataType: double
+		lineageTag: 48b68a63-6afa-4323-9828-2ccf2fc0ac6f
+		sourceColumn: nivel_objetivo
+
+	column cantidad_recomendada
+		dataType: double
+		lineageTag: 57426bfe-9629-40b0-9ddc-0cb5626f455e
+		sourceColumn: cantidad_recomendada
+
+	column importe_pedido
+		dataType: double
+		lineageTag: 54beee40-3e3a-492f-8527-358e4047e156
+		sourceColumn: importe_pedido
+
+	partition fact_pedido = m
+		mode: import
+		source =
+				let
+				    Origen = Parquet.Document(File.Contents(RutaPowerBI & "fact_pedido.parquet"))
+				in
+				    Origen
+

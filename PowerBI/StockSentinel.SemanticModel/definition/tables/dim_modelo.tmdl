@@ -1,0 +1,43 @@
+table dim_modelo
+	lineageTag: a1ab55d5-bb50-4ea5-9319-0b55f54d2f66
+
+	column modelo_key
+		dataType: int64
+		lineageTag: 1f2388bf-ce48-474b-a57d-fada9bec3736
+		summarizeBy: none
+		sourceColumn: modelo_key
+
+	column modelo
+		dataType: string
+		lineageTag: 37e8e8e6-c37f-4fe6-9cf4-f66a49f6a830
+		sourceColumn: modelo
+
+	column descripcion
+		dataType: string
+		lineageTag: 14c69932-5a86-4b4b-89c9-7e3fd98f4ca0
+		sourceColumn: descripcion
+
+	column es_campeon
+		dataType: boolean
+		lineageTag: 641100f0-7680-4b4a-9b69-2bc52261eb48
+		sourceColumn: es_campeon
+
+	/// Nombre del modelo en lenguaje de operaciones.
+	column 'Nombre operaciones' =
+			SWITCH ( dim_modelo[modelo],
+			    "lightgbm", "Previsión actual",
+			    "media_movil_4", "Media de 4 semanas",
+			    "holt_winters", "Método estacional",
+			    "naive_estacional", "Repetir el año pasado",
+			    dim_modelo[modelo] )
+		dataType: string
+		lineageTag: ca8007ad-e4ab-4d10-8907-395e99b88790
+
+	partition dim_modelo = m
+		mode: import
+		source =
+				let
+				    Origen = Parquet.Document(File.Contents(RutaPowerBI & "dim_modelo.parquet"))
+				in
+				    Origen
+

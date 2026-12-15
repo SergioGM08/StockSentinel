@@ -1,0 +1,31 @@
+model Model
+	culture: es-ES
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
+	sourceQueryCulture: es-ES
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_ProTooling = ["MCP-PBIModeling","DevMode"]
+
+annotation PBI_QueryOrder = ["dim_fecha","dim_modelo","dim_politica","dim_producto","dim_tienda","fact_pedido","fact_prevision","fact_simulacion_stock","fact_ventas","RutaPowerBI"]
+
+ref table dim_fecha
+ref table dim_modelo
+ref table dim_politica
+ref table dim_producto
+ref table dim_tienda
+ref table fact_pedido
+ref table fact_prevision
+ref table fact_simulacion_stock
+ref table fact_ventas
+ref table _Medidas
+ref table DateTableTemplate_408a7dde-6e96-4a23-81e9-a3eb46aa1c51
+ref table LocalDateTable_9b7c65d4-659e-4be2-b868-db640cbef57c
+
+ref cultureInfo es-ES
+

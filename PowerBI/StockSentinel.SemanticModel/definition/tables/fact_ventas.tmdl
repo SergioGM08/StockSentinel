@@ -1,0 +1,47 @@
+table fact_ventas
+	lineageTag: 4856e5e8-790e-4528-afb1-81a95f94be57
+
+	column fecha_key
+		dataType: int64
+		isHidden
+		lineageTag: 0ac956e2-f18c-4ece-acfc-a662903a6988
+		summarizeBy: none
+		sourceColumn: fecha_key
+
+	column producto_key
+		dataType: int64
+		isHidden
+		lineageTag: 84a7a7ee-e9fa-44f2-941b-e6a241324e80
+		summarizeBy: none
+		sourceColumn: producto_key
+
+	column tienda_key
+		dataType: int64
+		isHidden
+		lineageTag: b5d3c1a6-9204-4a64-90bd-be6432e1705c
+		summarizeBy: none
+		sourceColumn: tienda_key
+
+	column unidades
+		dataType: double
+		lineageTag: 1ebc9989-0a99-43f4-881a-2aab2a74696c
+		sourceColumn: unidades
+
+	column importe
+		dataType: double
+		lineageTag: d3b32ed1-e741-4696-96bc-bacdf88931ac
+		sourceColumn: importe
+
+	column precio_venta
+		dataType: double
+		lineageTag: 1fed9834-b4ae-44f6-b50c-ade3da636b28
+		sourceColumn: precio_venta
+
+	partition fact_ventas = m
+		mode: import
+		source =
+				let
+				    Origen = Parquet.Document(File.Contents(RutaPowerBI & "fact_ventas.parquet"))
+				in
+				    Origen
+

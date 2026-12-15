@@ -1,0 +1,69 @@
+relationship fact_ventas_fecha_key_dim_fecha_fecha_key
+	fromColumn: fact_ventas.fecha_key
+	toColumn: dim_fecha.fecha_key
+
+relationship fact_ventas_producto_key_dim_producto_producto_key
+	fromColumn: fact_ventas.producto_key
+	toColumn: dim_producto.producto_key
+
+relationship fact_ventas_tienda_key_dim_tienda_tienda_key
+	fromColumn: fact_ventas.tienda_key
+	toColumn: dim_tienda.tienda_key
+
+relationship fact_prevision_semana_key_dim_fecha_fecha_key
+	fromColumn: fact_prevision.semana_key
+	toColumn: dim_fecha.fecha_key
+
+relationship fact_prevision_producto_key_dim_producto_producto_key
+	fromColumn: fact_prevision.producto_key
+	toColumn: dim_producto.producto_key
+
+relationship fact_prevision_tienda_key_dim_tienda_tienda_key
+	fromColumn: fact_prevision.tienda_key
+	toColumn: dim_tienda.tienda_key
+
+relationship fact_prevision_modelo_key_dim_modelo_modelo_key
+	fromColumn: fact_prevision.modelo_key
+	toColumn: dim_modelo.modelo_key
+
+relationship fact_simulacion_stock_semana_key_dim_fecha_fecha_key
+	fromColumn: fact_simulacion_stock.semana_key
+	toColumn: dim_fecha.fecha_key
+
+relationship fact_simulacion_stock_producto_key_dim_producto_producto_key
+	fromColumn: fact_simulacion_stock.producto_key
+	toColumn: dim_producto.producto_key
+
+relationship fact_simulacion_stock_tienda_key_dim_tienda_tienda_key
+	fromColumn: fact_simulacion_stock.tienda_key
+	toColumn: dim_tienda.tienda_key
+
+relationship fact_simulacion_stock_politica_key_dim_politica_politica_key
+	fromColumn: fact_simulacion_stock.politica_key
+	toColumn: dim_politica.politica_key
+
+relationship fact_pedido_fecha_pedido_key_dim_fecha_fecha_key
+	fromColumn: fact_pedido.fecha_pedido_key
+	toColumn: dim_fecha.fecha_key
+
+relationship fact_pedido_producto_key_dim_producto_producto_key
+	fromColumn: fact_pedido.producto_key
+	toColumn: dim_producto.producto_key
+
+relationship fact_pedido_tienda_key_dim_tienda_tienda_key
+	fromColumn: fact_pedido.tienda_key
+	toColumn: dim_tienda.tienda_key
+
+relationship fact_pedido_politica_key_dim_politica_politica_key
+	fromColumn: fact_pedido.politica_key
+	toColumn: dim_politica.politica_key
+
+relationship fact_pedido_modelo_key_dim_modelo_modelo_key
+	fromColumn: fact_pedido.modelo_key
+	toColumn: dim_modelo.modelo_key
+
+relationship b44d5ef6-8f90-45c8-a8ca-503a9c2ff545
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fact_prevision.fecha_origen
+	toColumn: LocalDateTable_9b7c65d4-659e-4be2-b868-db640cbef57c.Date
+

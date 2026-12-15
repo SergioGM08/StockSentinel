@@ -1,0 +1,27 @@
+table dim_tienda
+	lineageTag: cb710c18-56e2-475d-b0b7-5578cde008a9
+
+	column tienda_key
+		dataType: int64
+		lineageTag: ed1cb97e-849e-4e63-a5d3-570f5c35427a
+		summarizeBy: none
+		sourceColumn: tienda_key
+
+	column tienda_id
+		dataType: string
+		lineageTag: ca0de911-0dbf-4295-a346-c5eb8ea9db4e
+		sourceColumn: tienda_id
+
+	column estado
+		dataType: string
+		lineageTag: 8c1722d1-8785-41ce-a5b4-973da12eaee0
+		sourceColumn: estado
+
+	partition dim_tienda = m
+		mode: import
+		source =
+				let
+				    Origen = Parquet.Document(File.Contents(RutaPowerBI & "dim_tienda.parquet"))
+				in
+				    Origen
+

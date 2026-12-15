@@ -1,0 +1,433 @@
+/// Tabla vacía que agrupa las medidas del informe.
+table _Medidas
+	lineageTag: 23b6fbaf-9bce-42b8-8107-d24e2c6bc24b
+
+	measure 'Unidades vendidas' = SUM ( fact_ventas[unidades] )
+		formatString: #,0
+		displayFolder: 1 Ventas
+		lineageTag: f46f45fc-c3fd-4756-b5f6-bce7810b9aa0
+
+	measure 'Ventas ($)' = SUM ( fact_ventas[importe] )
+		formatString: \$#,0
+		displayFolder: 1 Ventas
+		lineageTag: 6d2c2349-0463-4aaf-82fe-16b39938c234
+
+	measure 'Real backtest' = CALCULATE ( SUM ( fact_prevision[unidades_reales] ), fact_prevision[tipo] = "backtest" )
+		formatString: #,0
+		displayFolder: 2 Precisión
+		lineageTag: 39c322df-a37f-4c79-ac76-7e52b415afe0
+
+	measure 'Previsión P50' = SUM ( fact_prevision[prev_p50] )
+		formatString: #,0
+		displayFolder: 2 Precisión
+		lineageTag: 0b1e6df1-316e-40a4-a434-9b749206835c
+
+	measure 'Error absoluto P50' =
+			CALCULATE (
+			    SUMX ( fact_prevision, ABS ( fact_prevision[unidades_reales] - fact_prevision[prev_p50] ) ),
+			    fact_prevision[tipo] = "backtest"
+			)
+		formatString: #,0
+		displayFolder: 2 Precisión
+		lineageTag: c7cf1f1b-ecbf-4c20-a995-3aca96cf33b1
+
+	/// Error absoluto del P50 dividido entre las unidades reales, solo en backtest.
+	measure WAPE = DIVIDE ( [Error absoluto P50], [Real backtest] )
+		formatString: 0.0%
+		displayFolder: 2 Precisión
+		lineageTag: f55a090b-08fa-40ec-911f-d8a76c516a8a
+
+	/// Positivo: prevé de más. Negativo: prevé de menos.
+	measure Sesgo =
+			DIVIDE (
+			    CALCULATE (
+			        SUMX ( fact_prevision, fact_prevision[prev_p50] - fact_prevision[unidades_reales] ),
+			        fact_prevision[tipo] = "backtest"
+			    ),
+			    [Real backtest]
+			)
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 2 Precisión
+		lineageTag: 836f5a69-eba8-4bd0-af3a-09b2db7d928c
+
+	measure 'WAPE naive' = CALCULATE ( [WAPE], REMOVEFILTERS ( dim_modelo ), dim_modelo[modelo] = "naive_estacional" )
+		formatString: 0.0%
+		displayFolder: 2 Precisión
+		lineageTag: 24f40a5f-061d-4776-b67f-310cf11ad0b5
+
+	measure 'WAPE media móvil' = CALCULATE ( [WAPE], REMOVEFILTERS ( dim_modelo ), dim_modelo[modelo] = "media_movil_4" )
+		formatString: 0.0%
+		displayFolder: 2 Precisión
+		lineageTag: cfa5d94b-6fea-4961-b8b1-ea5ade424704
+
+	measure 'Mejora vs naive' = DIVIDE ( [WAPE naive] - [WAPE], [WAPE naive] )
+		formatString: 0.0%
+		displayFolder: 2 Precisión
+		lineageTag: da8548b7-cc75-43aa-92e2-9984f0a82360
+
+	/// Referencia principal: la media de 4 semanas es la referencia simple más exigente.
+	measure 'Mejora vs media móvil' = DIVIDE ( [WAPE media móvil] - [WAPE], [WAPE media móvil] )
+		formatString: 0.0%
+		displayFolder: 2 Precisión
+		lineageTag: 903e498b-bd74-4d15-9807-a0a52b893c21
+
+	/// % de semanas reales por debajo del P90. Solo filas con P90 (lightgbm).
+	measure 'Cobertura P90' =
+			VAR _filas =
+			    CALCULATE ( COUNTROWS ( fact_prevision ), fact_prevision[tipo] = "backtest",
+			                NOT ISBLANK ( fact_prevision[prev_p90] ) )
+			VAR _dentro =
+			    CALCULATE (
+			        COUNTROWS ( fact_prevision ),
+			        fact_prevision[tipo] = "backtest",
+			        FILTER ( fact_prevision,
+			                 NOT ISBLANK ( fact_prevision[prev_p90] )
+			                     && fact_prevision[unidades_reales] <= fact_prevision[prev_p90] )
+			    )
+			RETURN DIVIDE ( _dentro, _filas )
+		formatString: 0.0%
+		displayFolder: 2 Precisión
+		lineageTag: 53c8fc97-b464-4544-84e4-8a752d24d52c
+
+	measure 'Fill rate' = DIVIDE ( SUM ( fact_simulacion_stock[unidades_servidas] ), SUM ( fact_simulacion_stock[demanda] ) )
+		formatString: 0.0%
+		displayFolder: 3 Política
+		lineageTag: de289c99-70ae-43b4-9843-ee314209b9f8
+
+	/// % de semanas-producto-tienda con demanda (y SKU ya lanzado) sin ninguna unidad perdida.
+	measure 'Nivel de servicio de ciclo' =
+			VAR evaluables =
+			    CALCULATETABLE ( fact_simulacion_stock,
+			        fact_simulacion_stock[lanzado] = TRUE (), fact_simulacion_stock[demanda] > 0 )
+			RETURN
+			    DIVIDE ( COUNTROWS ( FILTER ( evaluables, fact_simulacion_stock[unidades_perdidas] = 0 ) ),
+			             COUNTROWS ( evaluables ) )
+		formatString: 0.0%
+		displayFolder: 3 Política
+		lineageTag: 811080d1-dc71-4dd0-b831-25526d92fafc
+
+	/// Media semanal del stock medio de la semana valorado a coste.
+	measure 'Stock medio ($)' =
+			AVERAGEX (
+			    VALUES ( dim_fecha[semana_inicio] ),
+			    CALCULATE (
+			        SUMX ( fact_simulacion_stock,
+			               fact_simulacion_stock[stock_medio] * RELATED ( dim_producto[coste_unitario] ) )
+			    )
+			)
+		formatString: \$#,0
+		displayFolder: 3 Política
+		lineageTag: 9a83f8de-f116-4dc0-b75a-f8be5d404c72
+
+	measure 'Ventas perdidas ($)' =
+			SUMX ( fact_simulacion_stock,
+			       fact_simulacion_stock[unidades_perdidas] * RELATED ( dim_producto[precio_medio] ) )
+		formatString: \$#,0
+		displayFolder: 3 Política
+		lineageTag: 0d723fcb-4615-454b-8465-a4e1f05a26c3
+
+	/// Stock medio de la semana valorado a coste, 25 % anual, por semana.
+	measure 'Coste de mantenimiento ($)' =
+			SUMX ( fact_simulacion_stock,
+			       fact_simulacion_stock[stock_medio] * RELATED ( dim_producto[coste_unitario] ) * 0.25 / 52 )
+		formatString: \$#,0
+		displayFolder: 3 Política
+		lineageTag: 29ec59d0-a1d9-4fdc-bd86-bc0e192042de
+
+	measure 'Margen perdido ($)' =
+			SUMX ( fact_simulacion_stock,
+			       fact_simulacion_stock[unidades_perdidas]
+			           * ( RELATED ( dim_producto[precio_medio] ) - RELATED ( dim_producto[coste_unitario] ) ) )
+		formatString: \$#,0
+		displayFolder: 3 Política
+		lineageTag: bbd9bdd0-59d8-4b8b-ab41-98be8920b0a5
+
+	measure 'Coste total política ($)' = [Coste de mantenimiento ($)] + [Margen perdido ($)]
+		formatString: \$#,0
+		displayFolder: 3 Política
+		lineageTag: a0720887-e757-40c7-bbc6-782196049a36
+
+	measure 'Sobrecoste vs mínimo coste ($)' =
+			[Coste total política ($)]
+			    - CALCULATE ( [Coste total política ($)], REMOVEFILTERS ( dim_politica ),
+			                  dim_politica[tipo] = "minimo_coste" )
+		formatString: \$#,0
+		displayFolder: 3 Política
+		lineageTag: 1a15ffb8-8b9c-4216-a259-bd7d59c52ea8
+
+	measure 'Ahorro vs regla simple ($)' =
+			CALCULATE ( [Coste total política ($)], REMOVEFILTERS ( dim_politica ),
+			            dim_politica[tipo] = "regla_simple" )
+			    - [Coste total política ($)]
+		formatString: \$#,0
+		displayFolder: 3 Política
+		lineageTag: 27120fcd-4e54-481d-b87e-8b86c1bdb73b
+
+	measure 'Última fecha de pedido' = CALCULATE ( MAX ( fact_pedido[fecha_pedido_key] ), ALL ( dim_fecha ) )
+		formatString: 0
+		isHidden
+		displayFolder: 4 Pedido
+		lineageTag: 90b7bbab-c487-4571-b1e7-8a3d06d5b5c1
+
+	measure 'Pedido recomendado (uds)' =
+			VAR _ult = [Última fecha de pedido]
+			RETURN CALCULATE ( SUM ( fact_pedido[cantidad_recomendada] ), fact_pedido[fecha_pedido_key] = _ult )
+		formatString: #,0
+		displayFolder: 4 Pedido
+		lineageTag: 56ca7b9c-41c0-46cb-82f4-0f80d8035930
+
+	measure 'Pedido recomendado ($)' =
+			VAR _ult = [Última fecha de pedido]
+			RETURN CALCULATE ( SUM ( fact_pedido[importe_pedido] ), fact_pedido[fecha_pedido_key] = _ult )
+		formatString: \$#,0
+		displayFolder: 4 Pedido
+		lineageTag: e5ea4c1a-226f-4318-9588-2c6342dfe4ff
+
+	measure 'Stock disponible (uds)' =
+			VAR _ult = [Última fecha de pedido]
+			RETURN CALCULATE ( SUM ( fact_pedido[stock_disponible] ), fact_pedido[fecha_pedido_key] = _ult )
+		formatString: #,0
+		displayFolder: 4 Pedido
+		lineageTag: e3f3c8e6-61a7-468c-b789-4372168beb97
+
+	measure 'Días de cobertura' =
+			VAR _ult = [Última fecha de pedido]
+			RETURN
+			    CALCULATE (
+			        DIVIDE ( SUM ( fact_pedido[stock_disponible] ), SUM ( fact_pedido[demanda_diaria_p50] ) ),
+			        fact_pedido[fecha_pedido_key] = _ult
+			    )
+		formatString: 0.0
+		displayFolder: 4 Pedido
+		lineageTag: edf022d8-b7d1-4c01-92ef-f2c55c6e4bdc
+
+	/// Productos cuyo stock no cubre el plazo de entrega.
+	measure 'SKU en riesgo (< plazo)' =
+			COUNTROWS (
+			    FILTER (
+			        VALUES ( dim_producto[producto_key] ),
+			        [Días de cobertura] < 7 * CALCULATE ( MAX ( dim_producto[lead_time_semanas] ) )
+			    )
+			)
+		formatString: #,0
+		displayFolder: 4 Pedido
+		lineageTag: a91db1fb-a124-4fbd-98ca-1d0f4ad6ea17
+
+	/// 1 - WAPE: parte de las unidades previstas que coincide con lo vendido.
+	measure 'Acierto de la previsión' =
+			-- Sin modelo elegido, muestra la previsión que usamos (modelo campeón)
+			IF (
+			    ISFILTERED ( dim_modelo ),
+			    1 - [WAPE],
+			    CALCULATE ( 1 - [WAPE], dim_modelo[es_campeon] = TRUE () )
+			)
+		formatString: 0.0%
+		displayFolder: 5 Operaciones
+		lineageTag: fe164def-bcb0-4d28-a19c-b51957ac8102
+
+	measure 'Acierto (de 10)' = FORMAT ( ROUND ( [Acierto de la previsión] * 10, 0 ), "0" ) & " de 10"
+		displayFolder: 5 Operaciones
+		lineageTag: 0f0c8fa1-b57c-47a5-892c-0fb21daca8a1
+
+	/// Fill rate expresado como unidades servidas de cada 100 pedidas.
+	measure 'Clientes bien atendidos (de 100)' = FORMAT ( ROUND ( [Fill rate] * 100, 0 ), "0" ) & " de 100"
+		displayFolder: 5 Operaciones
+		lineageTag: af27986e-db08-459f-b3f4-36472866ce16
+
+	/// Nivel de servicio de ciclo expresado de 100.
+	measure 'Semanas sin agotar (de 100)' = FORMAT ( ROUND ( [Nivel de servicio de ciclo] * 100, 0 ), "0" ) & " de 100"
+		displayFolder: 5 Operaciones
+		lineageTag: 878e3000-a276-4dc5-9963-267e09d98df3
+
+	/// Tienda-producto cuyo stock no aguanta los 7 días que tarda el pedido. Filtra una sola política.
+	measure 'Productos urgentes' =
+			VAR _ult = [Última fecha de pedido]
+			RETURN COUNTROWS ( FILTER ( CALCULATETABLE ( fact_pedido, fact_pedido[fecha_pedido_key] = _ult ),
+			    fact_pedido[demanda_diaria_p50] > 0
+			        && fact_pedido[stock_disponible] < 7 * fact_pedido[demanda_diaria_p50] ) ) + 0
+		formatString: #,0
+		displayFolder: 5 Operaciones
+		lineageTag: 04688881-7bd5-40d0-a930-010c066141a5
+
+	/// Tienda-producto con stock para 7 a 14 días.
+	measure 'Productos pronto' =
+			VAR _ult = [Última fecha de pedido]
+			RETURN COUNTROWS ( FILTER ( CALCULATETABLE ( fact_pedido, fact_pedido[fecha_pedido_key] = _ult ),
+			    fact_pedido[demanda_diaria_p50] > 0
+			        && fact_pedido[stock_disponible] >= 7 * fact_pedido[demanda_diaria_p50]
+			        && fact_pedido[stock_disponible] < 14 * fact_pedido[demanda_diaria_p50] ) ) + 0
+		formatString: #,0
+		displayFolder: 5 Operaciones
+		lineageTag: 51276af9-4094-4e64-8967-d6101184d2b8
+
+	/// Tienda-producto con stock para 14 días o más.
+	measure 'Productos bien' =
+			VAR _ult = [Última fecha de pedido]
+			RETURN COUNTROWS ( FILTER ( CALCULATETABLE ( fact_pedido, fact_pedido[fecha_pedido_key] = _ult ),
+			    fact_pedido[stock_disponible] >= 14 * fact_pedido[demanda_diaria_p50] ) ) + 0
+		formatString: #,0
+		displayFolder: 5 Operaciones
+		lineageTag: de360fd3-81a1-4a69-aaee-7e20918c24d5
+
+	/// Urgente (menos de 7 días), Pronto (7 a 14) o Bien.
+	measure Estado =
+			VAR d = [Días de cobertura]
+			RETURN SWITCH ( TRUE (), ISBLANK ( d ), BLANK (), d < 7, "Urgente", d < 14, "Pronto", "Bien" )
+		displayFolder: 5 Operaciones
+		lineageTag: 0c60a1ca-7379-45d6-a84c-3a647cd851f6
+
+	measure 'Dinero parado en almacén ($)' = [Stock medio ($)]
+		formatString: \$#,0
+		displayFolder: 5 Operaciones
+		lineageTag: 92cc78b4-b652-40af-a079-f34e10f463ef
+
+	measure 'Ahorro de stock vs método anterior ($)' =
+			CALCULATE ( [Stock medio ($)], REMOVEFILTERS ( dim_politica ), dim_politica[tipo] = "regla_simple" )
+			    - CALCULATE ( [Stock medio ($)], REMOVEFILTERS ( dim_politica ), dim_politica[tipo] = "servicio_calibrado" )
+		formatString: \$#,0
+		displayFolder: 5 Operaciones
+		lineageTag: 1849be94-c4d3-439d-a149-b1bcf1ed1e61
+
+	/// Media semanal de la previsión P50 del modelo campeón para las semanas futuras.
+	measure 'Previsión próximas semanas (media)' =
+			CALCULATE (
+			    AVERAGEX ( VALUES ( dim_fecha[semana_inicio] ), [Previsión P50] ),
+			    fact_prevision[tipo] = "futuro", dim_modelo[es_campeon] = TRUE () )
+		formatString: #,0
+		displayFolder: 5 Operaciones
+		lineageTag: ad4319d8-4175-4d60-8561-a57699138efa
+
+	measure 'Título Esta semana' =
+			"Este lunes toca pedir " & FORMAT ( [Pedido recomendado (uds)], "#,0" )
+			    & " unidades por $" & FORMAT ( [Pedido recomendado ($)] / 1000, "#,0.0" ) & " k"
+		displayFolder: 5 Operaciones\Títulos
+		lineageTag: a743a307-bd1b-44a5-83df-7205d0d670cc
+
+	measure 'Título Qué pedir' = [Productos urgentes] & " productos se agotan antes de que llegue el pedido: pídelos primero"
+		displayFolder: 5 Operaciones\Títulos
+		lineageTag: e6a46098-95d1-48d6-b2c8-716a07af83a8
+
+	measure 'Título Producto' =
+			SELECTEDVALUE ( dim_producto[sku_id], "Elige un producto" ) & " en " & SELECTEDVALUE ( dim_tienda[tienda_id], "todas las tiendas" )
+			    & ": esperamos vender unas " & FORMAT ( [Previsión próximas semanas (media)], "#,0" ) & " unidades por semana"
+		displayFolder: 5 Operaciones\Títulos
+		lineageTag: e8875a79-f958-465f-90f5-847ef91cb673
+
+	measure 'Título Por qué' =
+			"Con el método recomendado tenemos el mismo servicio con $"
+			    & FORMAT ( [Ahorro de stock vs método anterior ($)] / 1000, "#,0" ) & " k menos de stock"
+		displayFolder: 5 Operaciones\Títulos
+		lineageTag: bac33f64-ec2e-4773-b49f-1bfeb7d9cd2b
+
+	measure 'Título Fiabilidad' =
+			"La previsión acierta " & CALCULATE ( [Acierto (de 10)], dim_modelo[es_campeon] = TRUE () )
+			    & " unidades y mejora a los métodos sencillos"
+		displayFolder: 5 Operaciones\Títulos
+		lineageTag: 7f13d0ce-e316-4700-bb65-87264c1726e4
+
+	/// Previsión prudente (cuantil 95): límite superior de la banda P50–P95 y cantidad 'para ir seguros'.
+	measure 'Previsión P95' =
+			-- Solo lightgbm tiene P95: para el resto de modelos queda en blanco
+			SUM ( fact_prevision[prev_p95] )
+		formatString: #,0
+		displayFolder: 2 Precisión
+		lineageTag: 8cfd0543-0e07-49ce-8079-87514e75ceeb
+
+	measure 'Ayuda Pedido recomendado ($)' = "Lo que cuesta, a precio de compra, el pedido que conviene hacer este lunes para los productos y tiendas filtrados. Usa el método recomendado (Servicio 95 %): pedir lo justo para no quedarse sin stock en unas 95 de cada 100 semanas. Ahora: $" & FORMAT ( [Pedido recomendado ($)], "#,0" ) & " por " & FORMAT ( [Pedido recomendado (uds)], "#,0" ) & " unidades."
+		displayFolder: 6 Ayuda
+		lineageTag: 1133a947-c5fe-4183-9fc9-4bfd3c002eb1
+
+	measure 'Ayuda Pedido recomendado (uds)' = "Unidades que conviene pedir este lunes (llegan en una semana). Ya descuenta el stock que hay en almacén. Ahora: " & FORMAT ( [Pedido recomendado (uds)], "#,0" ) & " unidades."
+		displayFolder: 6 Ayuda
+		lineageTag: 85f865ad-0e57-4f0e-b1ea-915e6c880cfe
+
+	measure 'Ayuda SKU en riesgo (< plazo)' = "Productos cuyo stock actual no dura lo que tarda en llegar el pedido (7 días). Si no se piden ya, se agotarán antes de reponerlos. Cuantos menos, mejor. Ahora: " & FORMAT ( [SKU en riesgo (< plazo)] + 0, "#,0" ) & "."
+		displayFolder: 6 Ayuda
+		lineageTag: 60c7dafa-50da-48f3-b2cf-0b8a010be16f
+
+	measure 'Ayuda Productos urgentes' = "Combinaciones producto-tienda con stock para menos de 7 días según lo que esperamos vender. Son las primeras que hay que pedir. Cuantas menos, mejor. Ahora: " & FORMAT ( [Productos urgentes], "#,0" ) & "."
+		displayFolder: 6 Ayuda
+		lineageTag: fd75a825-b956-422e-a744-606235ba0f27
+
+	measure 'Ayuda Fill rate' = "De cada 100 unidades que quisieron comprar los clientes, cuántas se pudieron vender; el resto se perdió por falta de stock. Objetivo: 95 % o más. Ahora: " & FORMAT ( [Fill rate], "0.0%" ) & "."
+		displayFolder: 6 Ayuda
+		lineageTag: 0b29bd8a-af6e-4310-a1c8-becffb0a0bf3
+
+	measure 'Ayuda Clientes bien atendidos (de 100)' = "Es el fill rate dicho de otra forma: de cada 100 unidades que pidieron los clientes, cuántas encontraron en la tienda. Cuanto más cerca de 100, mejor. Ahora: " & [Clientes bien atendidos (de 100)] & "."
+		displayFolder: 6 Ayuda
+		lineageTag: d61f6cc0-6a38-48ea-bd2f-0d3c132377ee
+
+	measure 'Ayuda Nivel de servicio de ciclo' = "Porcentaje de semanas con ventas en las que no faltó ni una unidad. Objetivo: 95 %. Ahora: " & FORMAT ( [Nivel de servicio de ciclo], "0.0%" ) & "."
+		displayFolder: 6 Ayuda
+		lineageTag: c64ec9d7-419c-49e8-b241-5f59b6480611
+
+	measure 'Ayuda Semanas sin agotar (de 100)' = "Es el servicio de ciclo dicho de otra forma: de cada 100 semanas con ventas, en cuántas no se agotó el producto. Objetivo: 95. Ahora: " & [Semanas sin agotar (de 100)] & "."
+		displayFolder: 6 Ayuda
+		lineageTag: f3c583f2-f6fd-49cc-8ef7-172f88515035
+
+	measure 'Ayuda Acierto de la previsión' = "Cuánto se acerca lo que previmos a lo que se vendió de verdad (1 menos el WAPE). 100 % sería acertar siempre; cuanto más alto, mejor. Si no eliges modelo, muestra el que usamos (lightgbm). Ahora: " & FORMAT ( [Acierto de la previsión], "0.0%" ) & "."
+		displayFolder: 6 Ayuda
+		lineageTag: 888bd4e9-e77f-4a66-9cca-2c4adf19bfbf
+
+	measure 'Ayuda Acierto (de 10)' = "El acierto de la previsión en una nota de 0 a 10: de cada 10 unidades vendidas, cuántas habíamos previsto bien. Cuanto más alta, mejor. Ahora: " & [Acierto (de 10)] & "."
+		displayFolder: 6 Ayuda
+		lineageTag: b37242ce-db14-46f2-aacc-c2b1f050e908
+
+	measure 'Ayuda WAPE' = "Error medio de la previsión: cuántas unidades nos equivocamos (por arriba o por abajo) por cada 100 vendidas. Un 30 % quiere decir que, de cada 100 unidades, fallamos unas 30. Cuanto más bajo, mejor. Ahora: " & FORMAT ( [WAPE], "0.0%" ) & "."
+		displayFolder: 6 Ayuda
+		lineageTag: 53eea291-2045-42be-8c90-bce4a9fb23ba
+
+	measure 'Ayuda Mejora vs media móvil' = "Cuánto menos se equivoca el modelo que la regla sencilla de prever la media de las últimas 4 semanas. Positivo = el modelo es mejor. Ahora: " & FORMAT ( [Mejora vs media móvil], "0.0%" ) & "."
+		displayFolder: 6 Ayuda
+		lineageTag: 0540a12b-8502-463e-9aba-ad1f7760f738
+
+	measure 'Ayuda Sesgo' = "Si la previsión tiende a pasarse (positivo) o a quedarse corta (negativo). Lo ideal es estar cerca de 0 %. Ahora: " & FORMAT ( [Sesgo], "+0.0%;-0.0%;0.0%" ) & "."
+		displayFolder: 6 Ayuda
+		lineageTag: 0be998b2-81e4-40c6-8438-0b59e4fd468f
+
+	measure 'Ayuda Cobertura P90' = "Porcentaje de semanas en que lo vendido quedó por debajo de la previsión alta (P90). Si el rango está bien hecho, debe salir cerca del 90 %. Solo existe para lightgbm. Ahora: " & FORMAT ( [Cobertura P90], "0.0%" ) & "."
+		displayFolder: 6 Ayuda
+		lineageTag: 2b7f1231-d168-463d-a3a7-dc99f26791ce
+
+	measure 'Ayuda Ahorro de stock vs método anterior ($)' = "Cuánto dinero menos hay parado en el almacén, de media cada semana, con el método recomendado (Servicio 95 %) frente a la regla simple, dando el mismo servicio. Cuanto más alto, mejor. Ahora: $" & FORMAT ( [Ahorro de stock vs método anterior ($)], "#,0" ) & "."
+		displayFolder: 6 Ayuda
+		lineageTag: 1cc9a23d-a8b6-4e59-a46e-5734676f00bd
+
+	measure 'Ayuda Ahorro vs regla simple ($)' = "Cuánto menos cuesta en total esta política que la regla simple. El coste total suma lo que cuesta tener stock guardado y el margen que se pierde cuando falta producto. Positivo = esta política ahorra. Ahora: $" & FORMAT ( [Ahorro vs regla simple ($)], "#,0" ) & "."
+		displayFolder: 6 Ayuda
+		lineageTag: 9a224677-58ff-4e4e-83ab-66f3ba7a7534
+
+	measure 'Ayuda Dinero parado en almacén ($)' = "Valor medio del stock guardado cada semana, a precio de compra. Es dinero que no está disponible para otra cosa: cuanto menos, mejor, siempre que no falte producto. Ahora: $" & FORMAT ( [Dinero parado en almacén ($)], "#,0" ) & "."
+		displayFolder: 6 Ayuda
+		lineageTag: f23b80c1-a34c-43fc-b12a-6644427b60a5
+
+	measure 'Ayuda Stock disponible (uds)' = "Unidades que hay en el almacén en la fecha del último pedido, antes de que llegue lo nuevo. Ahora: " & FORMAT ( [Stock disponible (uds)], "#,0" ) & " unidades."
+		displayFolder: 6 Ayuda
+		lineageTag: 0c5dc836-763b-45f2-8f64-d5f2694ec269
+
+	measure 'Ayuda Días de cobertura' = "Cuántos días dura el stock actual si se vende lo previsto. Menos de 7 días: urgente (se agota antes de que llegue el pedido). De 7 a 14: pedir pronto. 14 o más: bien. Ahora: " & FORMAT ( [Días de cobertura], "0.0" ) & " días."
+		displayFolder: 6 Ayuda
+		lineageTag: bc08a816-43dc-46a9-8a60-384755b26a32
+
+	measure 'Ayuda Estado' = "Semáforo según los días que dura el stock: Urgente (menos de 7 días), Pronto (de 7 a 14) y Bien (14 o más). Ahora: " & IF ( ISBLANK ( [Estado] ), "elige un producto", [Estado] ) & "."
+		displayFolder: 6 Ayuda
+		lineageTag: b9e38656-2538-4aac-b927-5a36e779ec67
+
+	/// P95 solo cuando hay un único SKU en contexto. Sumar el P95 de varios productos no da el P95 del total (sale muy por encima), así que con varios SKU queda en blanco.
+	measure 'Previsión P95 (un SKU)' =
+			-- Sumar cuantiles de varios SKU sobrestima el P95 del total: solo se muestra con un producto
+			IF ( HASONEVALUE ( dim_producto[sku_id] ), [Previsión P95] )
+		formatString: #,0
+		displayFolder: 2 Precisión
+		lineageTag: 2eae3d58-2e8a-46a2-b2ef-9537e04065e6
+
+	column oculta
+		isHidden
+		lineageTag: 9107ddca-aeaa-4987-91da-b72147e7b60a
+		isNameInferred
+		sourceColumn: [oculta]
+
+	partition _Medidas = calculated
+		mode: import
+		source = ROW ( "oculta", BLANK () )
+
