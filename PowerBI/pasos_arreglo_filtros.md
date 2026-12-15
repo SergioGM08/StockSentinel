@@ -21,6 +21,7 @@ En cada una de las dos páginas, con ningún visual seleccionado (clic en el fon
 ## 3. Página 3: política solo en una tarjeta
 - [ ] **Filtros en esta página** → quita cualquier filtro de `tipo`, `etiqueta` o `es_objetivo`.
 - [ ] Tarjeta **Nivel de servicio de ciclo** → **Filtros en este objeto visual** → `dim_politica[tipo]` → marca **servicio_calibrado**. Debe dar **96,3 %**.
+- [ ] Tarjeta **Ahorro vs regla simple ($)** → el mismo filtro de visual (servicio_calibrado). Debe dar unos **$19 k**.
 - [ ] En las barras/columnas (y la dispersión o matriz), cambia el eje: quita `tipo` y arrastra `dim_politica[etiqueta]`.
 
 ## 4. Página 1: líneas de 16 semanas y título de columnas
@@ -40,7 +41,7 @@ En cada una de las dos páginas, con ningún visual seleccionado (clic en el fon
 ## 7. Página 4: P95 y cuadros de texto
 - [ ] Gráfico de líneas → arrastra `_Medidas[Previsión P95]` a **Eje Y** (tercera línea) y renómbrala en el visual como "Para ir seguros". Ponle línea discontinua en Formato → Líneas.
   Opción banda: en lugar de tercera línea, Formato → **Barras de error** → serie `Previsión P50` → límite superior `Previsión P95`, límite inferior `Previsión P50`, estilo de barra **Área**.
-- [ ] Los 7 cuadros de texto vacíos: selecciona cada uno y pulsa **Supr**. Si quieres el texto "Sobre este producto", usa una **Tarjeta de varias filas** con `categoria`, `clase_abc`, `patron_demanda` y `precio_medio`, que sí cambia con el producto.
+- [ ] Los cuadros de texto vacíos (eran 4): selecciona cada uno y pulsa **Supr**. Si quieres el texto "Sobre este producto", usa una **Tarjeta de varias filas** con `categoria`, `clase_abc`, `patron_demanda` y `precio_medio`, que sí cambia con el producto.
 
 ## 8. Comprobación y guardar
 Con los filtros bien puestos deben salir:
