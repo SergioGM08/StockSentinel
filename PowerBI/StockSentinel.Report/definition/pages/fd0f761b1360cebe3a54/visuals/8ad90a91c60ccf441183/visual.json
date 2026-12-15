@@ -23,10 +23,10 @@
                       "Entity": "dim_politica"
                     }
                   },
-                  "Property": "tipo"
+                  "Property": "etiqueta"
                 }
               },
-              "queryRef": "dim_politica.tipo",
+              "queryRef": "dim_politica.etiqueta",
               "nativeQueryRef": "Política",
               "active": true,
               "displayName": "Política"
@@ -121,24 +121,27 @@
             }
           ]
         }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "_Medidas"
+                  }
+                },
+                "Property": "Ahorro vs regla simple ($)"
+              }
+            },
+            "direction": "Descending"
+          }
+        ]
       }
     },
     "objects": {
       "columnWidth": [
-        {
-          "properties": {
-            "value": {
-              "expr": {
-                "Literal": {
-                  "Value": "143.06896727205356D"
-                }
-              }
-            }
-          },
-          "selector": {
-            "metadata": "dim_politica.tipo"
-          }
-        },
         {
           "properties": {
             "value": {
@@ -411,6 +414,19 @@
             }
           }
         }
+      ],
+      "subTotals": [
+        {
+          "properties": {
+            "rowSubtotals": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
       ]
     },
     "visualContainerObjects": {
@@ -436,5 +452,107 @@
       ]
     },
     "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "84f7c847edb4b8b859e6",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Medidas"
+              }
+            },
+            "Property": "Nivel de servicio de ciclo"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "548280fc1ef1bb29da62",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Medidas"
+              }
+            },
+            "Property": "Fill rate"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "6cc45babe908d82b711a",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Medidas"
+              }
+            },
+            "Property": "Stock medio ($)"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "ac74b98d25c6cb742a23",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Medidas"
+              }
+            },
+            "Property": "Coste total política ($)"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "af75180fcab19a0dd248",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Medidas"
+              }
+            },
+            "Property": "Sobrecoste vs mínimo coste ($)"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "2f9debd838dc07a57459",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Medidas"
+              }
+            },
+            "Property": "Ahorro vs regla simple ($)"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "9155ebf9e9144ea60644",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "dim_politica"
+              }
+            },
+            "Property": "etiqueta"
+          }
+        },
+        "type": "Categorical"
+      }
+    ]
   }
 }
