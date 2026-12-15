@@ -29,7 +29,7 @@ docs/              # explicaciones y decisiones (docs/cambios.md = registro de c
 - Nunca usar datos posteriores al origen de previsión (sin fuga de datos).
 
 ## Modelos y validación
-- Naive estacional, Holt-Winters y LightGBM.
+- Naive estacional, media móvil de 4 semanas (referencia), Holt-Winters y LightGBM.
 - Backtest con 13 orígenes cada 4 semanas (mayo 2015 a mayo 2016).
 - Métricas: MAE, WAPE, sesgo y cobertura de cuantiles P50/P80/P90/P95.
 
