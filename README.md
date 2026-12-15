@@ -189,6 +189,7 @@ docs/              # metodología, decisiones y registro de cambios
 ### Documentación
 
 - [docs/prevision.md](docs/prevision.md): datos, modelos, backtest, métricas y resultados.
+- [docs/estudio_modelos.md](docs/estudio_modelos.md): estudio comparativo de los cuatro modelos de previsión, por qué gana LightGBM y ventajas e inconvenientes de cada uno.
 - [docs/estudio_modelos.md](docs/estudio_modelos.md): estudio comparativo de los modelos de previsión.
 - [docs/politica_pedido.md](docs/politica_pedido.md): política de pedido, simulación,
   comparación a igual servicio y preguntas típicas de entrevista.
@@ -397,6 +398,7 @@ docs/              # methodology, decisions and change log
 ### Documentation (in Spanish)
 
 - [docs/prevision.md](docs/prevision.md): data, models, backtest, metrics and results.
+- [docs/estudio_modelos.md](docs/estudio_modelos.md#english): comparative study of the four forecasting models, why LightGBM wins and the pros and cons of each.
 - [docs/estudio_modelos.md](docs/estudio_modelos.md): comparative study of the forecasting models.
 - [docs/politica_pedido.md](docs/politica_pedido.md): ordering policy, simulation,
   same-service comparison and typical interview questions.
