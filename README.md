@@ -2,8 +2,13 @@
 
 [Español](#español) · [English](#english)
 
-<!-- Captura principal del informe (página 1 · Resumen ejecutivo): guardar en docs/img/ y quitar el comentario.
-![Informe de StockSentinel](docs/img/informe_1_resumen.png)
+![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
+![LightGBM](https://img.shields.io/badge/LightGBM-cuantiles-2E8B57)
+![Power BI](https://img.shields.io/badge/Power%20BI-PBIP-F2C811?logo=powerbi&logoColor=black)
+![Tests](https://img.shields.io/badge/tests-pytest-0A9EDC?logo=pytest&logoColor=white)
+
+<!-- GIF o captura principal del informe: guardar en docs/img/ y quitar el comentario.
+![Informe de StockSentinel](docs/img/informe_demo.gif)
 -->
 
 ---
@@ -55,6 +60,8 @@ Todas las cifras son de un año de test que los modelos no vieron al entrenar.
    un 43 % más de stock. El 95 % libera unos 51 k$ de caja a cambio de unos 12 k$ más
    de coste al año. El informe muestra las dos opciones lado a lado.
 
+![Stock medio frente a nivel de servicio de cada política](docs/img/politica_frontera.png)
+
 #### Cómo se ha medido (sin hacer trampa)
 
 - **Backtest con origen rodante:** 13 orígenes cada 4 semanas (mayo 2015 a mayo
@@ -68,44 +75,109 @@ Todas las cifras son de un año de test que los modelos no vieron al entrenar.
 
 ---
 
+### Los cuatro modelos de previsión
+
+Se comparan cuatro formas de prever las ventas de la semana que viene, de la más
+sencilla a la más compleja. Todas prevén con lo que se sabía el domingo del origen
+(*y<sub>t</sub>* = unidades vendidas en la semana *t*; *ŷ* = previsión).
+
+| Modelo | La idea | La matemática, en sencillo |
+|---|---|---|
+| **Naive estacional** | "Venderemos lo mismo que esta semana del año pasado" | *ŷ<sub>t</sub> = y<sub>t−52</sub>* |
+| **Media móvil 4 semanas** | "Venderemos la media del último mes" (la regla que suele usar un comercio) | *ŷ = (y<sub>t−1</sub> + y<sub>t−2</sub> + y<sub>t−3</sub> + y<sub>t−4</sub>) / 4*, igual para las 4 semanas siguientes |
+| **Holt-Winters** | Separa la serie en tres piezas que se van actualizando cada semana: nivel, tendencia y efecto de cada semana del año | *ŷ = nivel + tendencia amortiguada + estacional<sub>semana</sub>*. Cada pieza se corrige con una mezcla del dato nuevo y de su valor anterior (pesos α, β, γ). Versión aditiva, porque hay semanas con 0 ventas |
+| **LightGBM (cuantiles)** | 400 árboles de decisión pequeños; cada árbol corrige el error de los anteriores (*gradient boosting*). Un único modelo aprende de las 1.500 series a la vez | Entradas: últimas semanas, misma semana del año anterior, medias de 4 a 26 semanas, variabilidad, % de semanas sin venta, precio relativo, eventos y días SNAP. Se entrena un modelo por horizonte (1 a 4 semanas) y por cuantil |
+
+**Por qué cuantiles.** LightGBM no se entrena para acertar la media, sino con la
+*pérdida pinball*: para el cuantil *q*, quedarse corto cuesta *q* y pasarse cuesta
+*1 − q*. Con *q* = 0,95, quedarse corto pesa 19 veces más que pasarse, así que el
+modelo aprende un valor que la demanda solo supera en el 5 % de las semanas. Ese
+P95 es el que usa la política de pedido. El P50 (*q* = 0,5) es la previsión
+"normal" y minimiza el error absoluto, que es lo que mide el WAPE.
+
+**Cómo se mide el error.**
+*WAPE = Σ |previsión − real| / Σ real*: qué parte de lo vendido se ha fallado.
+*Sesgo = Σ (previsión − real) / Σ real*: si es negativo, el modelo se queda corto.
+
+#### Resultados (52 semanas de test, 1.500 series, previsión P50)
+
+| Modelo | WAPE | Acierto (1 − WAPE) | Error medio (uds/semana) | Sesgo | Frente a la media móvil |
+|---|---|---|---|---|---|
+| Naive estacional | 55,1 % | 44,9 % | 11,1 | +4,7 % | 60 % peor |
+| Holt-Winters | 40,0 % | 60,0 % | 8,0 | +0,8 % | 16 % peor |
+| Media móvil 4 semanas | 34,4 % | 65,6 % | 6,9 | −0,6 % | referencia |
+| **LightGBM** | **30,6 %** | **69,4 %** | **6,2** | −3,5 % | **11 % mejor** |
+
+![Error de cada modelo y según la antelación](docs/img/prevision_modelos.png)
+
+**WAPE según la antelación** (semanas entre el origen y la semana prevista):
+
+| Modelo | 1 semana | 2 semanas | 3 semanas | 4 semanas |
+|---|---|---|---|---|
+| Naive estacional | 55,8 % | 55,5 % | 54,2 % | 54,8 % |
+| Holt-Winters | 34,6 % | 39,5 % | 41,6 % | 44,0 % |
+| Media móvil 4 semanas | 31,1 % | 34,2 % | 35,4 % | 36,9 % |
+| **LightGBM** | **26,5 %** | **30,0 %** | **32,2 %** | **33,7 %** |
+
+**WAPE al sumar productos:** por tienda y categoría, LightGBM 6,3 %, media móvil
+6,8 %, Holt-Winters 7,5 % y naive 12,3 %. En el total de las tres tiendas, los tres
+primeros quedan casi empatados (4,2-4,4 %).
+
+**¿Son fiables los cuantiles?** Sí: si están bien hechos, el P*q* debe cubrir la
+demanda en el *q* % de las semanas. En test, P50 cubre el 52,2 %, P80 el 79,6 %,
+P90 el 88,9 % y P95 el 93,9 %.
+
+**Qué se aprende:**
+- **LightGBM gana en todas las antelaciones y en las tres categorías** (FOODS 29,7 %,
+  HOUSEHOLD 31,7 %, HOBBIES 35,7 %), porque ve todas las series a la vez y usa precio
+  y calendario. Tiene un ligero sesgo a quedarse corto (−3,5 %), propio del P50 con
+  demanda asimétrica; la política lo cubre con el P95.
+- **Holt-Winters pierde contra la media móvil.** Con pocos años de ventas
+  ruidosas, estimar 52 efectos semanales confunde ruido con estacionalidad, y el
+  error crece rápido con la antelación.
+- **El naive estacional es el peor**: lo que pasó hace un año en un producto concreto
+  dice poco de la semana que viene.
+- **Más complejo no siempre es mejor:** la diferencia se nota por producto, que es
+  donde se decide el pedido. En el total de la tienda, los tres mejores modelos
+  quedan casi empatados.
+
+Detalle completo en [docs/prevision.md](docs/prevision.md) y estudio comparativo en [docs/estudio_modelos.md](docs/estudio_modelos.md).
+
+---
+
 ### Informe de Power BI
 
-Cuatro páginas. Cada una empieza con un titular que dice la conclusión, y cada
-tarjeta explica su cifra en lenguaje sencillo al pasar el ratón por encima.
+Cuatro páginas pensadas para quien hace los pedidos, no para analistas. El titular
+de cada página dice la conclusión (es una medida, así que cambia con los datos) y
+cada tarjeta explica su cifra en lenguaje sencillo al pasar el ratón o pulsar "?".
 
-| Página | Para qué sirve |
+| Página | Qué responde |
 |---|---|
-| 1 · Resumen ejecutivo | Cuánto pedir este lunes, cuántos productos se agotarán antes de que llegue el pedido, servicio a los clientes y acierto de la previsión |
-| 2 · Previsión y precisión | Cuánto se equivoca la previsión, cuánto mejora a la media móvil y cómo crece el error con la antelación |
-| 3 · Política de pedido y stock | Stock y coste de la política recomendada frente a la regla simple y las demás alternativas, a igual servicio |
-| 4 · Detalle por SKU | Un producto en una tienda: stock, días que aguanta, cuánto pedir y previsión con su rango probable (P50 a P95). Se elige el producto con los segmentadores de la propia página (también admite *Obtener detalles* desde un visual que muestre el SKU) |
+| **1 · Resumen ejecutivo** | Cuánto pedir este lunes (34.536 uds, $71,6 k), acierto de la previsión, fill rate y qué 23 productos se van a agotar |
+| **2 · Previsión y precisión** | Error de cada modelo (WAPE), mejora frente a la media móvil, sesgo, cobertura del P90 y cómo crece el error con la antelación |
+| **3 · Política de pedido y stock** | Stock, servicio y coste de cada política: la recomendada da el mismo servicio que la regla simple con $38 k menos de stock |
+| **4 · Detalle por SKU** | Cualquier producto y tienda: ventas reales, previsión P50 y P95, stock, cobertura y pedido |
 
-<!-- CAPTURAS: guardar en docs/img/ con estos nombres y quitar los comentarios.
+Desde la tabla de productos urgentes de la página 1, **clic derecho → Obtener
+detalles** abre ese producto en una página de detalle oculta, y el botón Atrás
+devuelve al resumen.
+
+<!-- CAPTURAS: guardar en docs/img/ con estos nombres y quitar el comentario.
 ![Página 1 · Resumen ejecutivo](docs/img/informe_1_resumen.png)
 ![Página 2 · Previsión y precisión](docs/img/informe_2_prevision.png)
 ![Página 3 · Política de pedido y stock](docs/img/informe_3_politica.png)
 ![Página 4 · Detalle por SKU](docs/img/informe_4_detalle_sku.png)
 -->
 
-*(Capturas del informe: pendientes.)*
+**Abrir el informe.** El repositorio guarda el informe como proyecto de Power BI
+(`PowerBI/StockSentinel.pbip`, en texto: JSON y TMDL), sin los datos importados.
+Tras generar los Parquet (ver *Ejecución*), abre el `.pbip` en Power BI Desktop, ve a
+**Transformar datos → Editar parámetros**, pon en `RutaPowerBI` la ruta de tu carpeta
+`output\powerbi\` y pulsa **Actualizar**.
 
-- Qué hace cada visual y qué historia cuenta: [docs/informe_powerbi.md](docs/informe_powerbi.md).
-- Modelo de datos, medidas DAX y diseño de cada página:
-  [PowerBI/guia_modelo_powerbi.md](PowerBI/guia_modelo_powerbi.md).
-
-#### Abrir el informe
-
-El informe está guardado como proyecto de Power BI
-([PowerBI/StockSentinel.pbip](PowerBI/StockSentinel.pbip)): son ficheros de texto,
-así que las páginas, los visuales y las medidas se pueden leer en GitHub. El
-proyecto **no lleva los datos**, así que hay que generarlos antes de abrirlo:
-
-1. Ejecuta el pipeline (ver [Ejecución](#ejecución)) para crear `output/powerbi/*.parquet`.
-2. Abre `PowerBI/StockSentinel.pbip` con Power BI Desktop.
-3. En **Transformar datos → Editar parámetros**, cambia **RutaPowerBI** a la carpeta
-   `output\powerbi\` de tu copia del proyecto (con la barra `\` al final). El valor
-   que trae es la ruta del ordenador del autor, que no existirá en el tuyo.
-4. Pulsa **Actualizar**.
+Modelo de datos y medidas DAX: [PowerBI/guia_modelo_powerbi.md](PowerBI/guia_modelo_powerbi.md).
+Diseño y filtros de cada página: [PowerBI/guia_vistas_powerbi.html](PowerBI/guia_vistas_powerbi.html).
+Qué hace cada visual y qué historia cuenta: [docs/informe_powerbi.md](docs/informe_powerbi.md).
 
 ---
 
@@ -150,6 +222,7 @@ Desde la raíz del proyecto, en este orden:
 python -m src.datos.descargar_m5          # 1. Descarga M5 en data/raw/m5 (~50 MB)
 python -m src.datos.preparar_m5           # 2. Muestra de 1.500 series semanales -> data/procesado/
 python -m src.prevision.ejecutar_backtest # 3. Backtest de los 4 modelos -> output/prevision/ (~20 min)
+python -m src.prevision.graficos          #    Gráfico de modelos de docs/img/
 python -m src.politica.ejecutar           # 4. Política de pedido y simulación -> output/politica/ (~2 min)
 python -m src.politica.graficos           #    Gráficos de docs/img/
 python -m src.exportar.ejecutar           # 5. Modelo en estrella -> output/powerbi/ (valida las cifras)
@@ -181,7 +254,7 @@ tests/             # tests de previsión y política
 output/prevision/  # métricas del backtest
 output/politica/   # comparación de políticas
 output/powerbi/    # modelo en estrella para Power BI
-PowerBI/           # informe (proyecto .pbip) y guías del modelo y de las vistas
+PowerBI/           # informe (.pbip) y guías del modelo y de las páginas
 .claude/           # hook de ruff y skill regenerar-y-validar (Claude Code)
 docs/              # metodología, decisiones y registro de cambios
 ```
@@ -190,13 +263,11 @@ docs/              # metodología, decisiones y registro de cambios
 
 - [docs/prevision.md](docs/prevision.md): datos, modelos, backtest, métricas y resultados.
 - [docs/estudio_modelos.md](docs/estudio_modelos.md): estudio comparativo de los cuatro modelos de previsión, por qué gana LightGBM y ventajas e inconvenientes de cada uno.
-- [docs/estudio_modelos.md](docs/estudio_modelos.md): estudio comparativo de los modelos de previsión.
+- [docs/informe_powerbi.md](docs/informe_powerbi.md): qué hace cada visual del informe y qué historia cuenta.
 - [docs/politica_pedido.md](docs/politica_pedido.md): política de pedido, simulación,
   comparación a igual servicio y preguntas típicas de entrevista.
-- [docs/informe_powerbi.md](docs/informe_powerbi.md): qué hace cada visual del informe y qué historia cuenta.
 - [docs/cambios.md](docs/cambios.md): registro de cambios y su impacto en las cifras.
-- [PowerBI/guia_modelo_powerbi.md](PowerBI/guia_modelo_powerbi.md): modelo de Power BI, medidas,
-  diseño de las páginas y cifras de control.
+- [PowerBI/guia_modelo_powerbi.md](PowerBI/guia_modelo_powerbi.md): modelo de Power BI y cifras de control.
 
 ### Limitaciones
 
@@ -208,6 +279,11 @@ docs/              # metodología, decisiones y registro de cambios
 
 M5 Forecasting (Walmart), publicado para la competición de Kaggle
 *m5-forecasting-accuracy*. Los datos no se incluyen en este repositorio.
+
+**Mismos datos, evaluación propia.** El backtest, la muestra y las métricas son de
+este proyecto. Las cifras no se pueden comparar con el ranking de Kaggle: la
+competición prevé ventas diarias de las 30.490 series y usa otra métrica (WRMSSE),
+mientras que aquí se prevén semanas de 1.500 series y se mide con WAPE.
 
 ### Tecnologías
 
@@ -263,6 +339,8 @@ All figures come from a test year the models never saw during training.
    43 % more stock. The 95 % policy frees about $51k of cash in exchange for about
    $12k more cost per year. The report shows both options side by side.
 
+![Average stock against service level for each policy](docs/img/politica_frontera.png)
+
 #### How it was measured (without cheating)
 
 - **Rolling-origin backtest:** 13 origins every 4 weeks (May 2015 to May 2016).
@@ -276,44 +354,103 @@ All figures come from a test year the models never saw during training.
 
 ---
 
+### The four forecasting models
+
+Four ways of forecasting next week's sales are compared, from the simplest to the
+most complex. All of them only use what was known on the origin Sunday
+(*y<sub>t</sub>* = units sold in week *t*; *ŷ* = forecast).
+
+| Model | The idea | The maths, simply put |
+|---|---|---|
+| **Seasonal naive** | "We'll sell the same as this week last year" | *ŷ<sub>t</sub> = y<sub>t−52</sub>* |
+| **4-week moving average** | "We'll sell last month's average" (the rule a small shop usually follows) | *ŷ = (y<sub>t−1</sub> + y<sub>t−2</sub> + y<sub>t−3</sub> + y<sub>t−4</sub>) / 4*, the same for the next 4 weeks |
+| **Holt-Winters** | Splits the series into three parts that are updated every week: level, trend and the effect of each week of the year | *ŷ = level + damped trend + seasonal<sub>week</sub>*. Each part is corrected with a blend of the new data point and its previous value (weights α, β, γ). Additive version, because some weeks have 0 sales |
+| **LightGBM (quantiles)** | 400 small decision trees; each tree corrects the error of the previous ones (gradient boosting). A single model learns from all 1,500 series at once | Inputs: recent weeks, same week last year, 4- to 26-week averages, variability, % of weeks with no sales, relative price, events and SNAP days. One model per horizon (1 to 4 weeks) and per quantile |
+
+**Why quantiles.** LightGBM is not trained to hit the average but with the
+*pinball loss*: for quantile *q*, falling short costs *q* and overshooting costs
+*1 − q*. With *q* = 0.95, falling short weighs 19 times more than overshooting, so
+the model learns a value that demand only exceeds in 5 % of weeks. That P95 is what
+the ordering policy uses. The P50 (*q* = 0.5) is the "normal" forecast and minimises
+absolute error, which is what WAPE measures.
+
+**How error is measured.**
+*WAPE = Σ |forecast − actual| / Σ actual*: the share of sales that was missed.
+*Bias = Σ (forecast − actual) / Σ actual*: negative means the model falls short.
+
+#### Results (52 test weeks, 1,500 series, P50 forecast)
+
+| Model | WAPE | Accuracy (1 − WAPE) | Mean error (units/week) | Bias | Against the moving average |
+|---|---|---|---|---|---|
+| Seasonal naive | 55.1 % | 44.9 % | 11.1 | +4.7 % | 60 % worse |
+| Holt-Winters | 40.0 % | 60.0 % | 8.0 | +0.8 % | 16 % worse |
+| 4-week moving average | 34.4 % | 65.6 % | 6.9 | −0.6 % | baseline |
+| **LightGBM** | **30.6 %** | **69.4 %** | **6.2** | −3.5 % | **11 % better** |
+
+![Error of each model and by horizon](docs/img/prevision_modelos.png)
+
+**WAPE by horizon** (weeks between the origin and the forecast week):
+
+| Model | 1 week | 2 weeks | 3 weeks | 4 weeks |
+|---|---|---|---|---|
+| Seasonal naive | 55.8 % | 55.5 % | 54.2 % | 54.8 % |
+| Holt-Winters | 34.6 % | 39.5 % | 41.6 % | 44.0 % |
+| 4-week moving average | 31.1 % | 34.2 % | 35.4 % | 36.9 % |
+| **LightGBM** | **26.5 %** | **30.0 %** | **32.2 %** | **33.7 %** |
+
+**WAPE when products are added up:** per store and category, LightGBM 6.3 %,
+moving average 6.8 %, Holt-Winters 7.5 % and naive 12.3 %. For the three stores
+combined, the top three are almost tied (4.2-4.4 %).
+
+**Are the quantiles reliable?** Yes: if they are well built, P*q* should cover
+demand in *q* % of weeks. In the test year, P50 covers 52.2 %, P80 79.6 %, P90
+88.9 % and P95 93.9 %.
+
+**Takeaways:**
+- **LightGBM wins at every horizon and in all three categories** (FOODS 29.7 %,
+  HOUSEHOLD 31.7 %, HOBBIES 35.7 %), because it sees every series at once and uses
+  price and calendar. It slightly under-forecasts (−3.5 %), which is typical of a
+  P50 with skewed demand; the policy covers it with the P95.
+- **Holt-Winters loses to the moving average.** With only a few years of noisy
+  sales, estimating 52 weekly effects mistakes noise for seasonality, and its error
+  grows quickly with the horizon.
+- **Seasonal naive is the worst**: what one product sold a year ago says little
+  about next week.
+- **More complex is not always better:** the gap shows per product, which is where
+  orders are decided. For a whole store, the top three models are almost tied.
+
+Full details (in Spanish) in [docs/prevision.md](docs/prevision.md); comparative study, in English too, in [docs/estudio_modelos.md](docs/estudio_modelos.md#english).
+
+---
+
 ### Power BI report
 
-Four pages. Each one opens with a headline that states the conclusion, and each
-card explains its figure in plain words when you hover over it. The report is in Spanish.
+Four pages designed for the person placing orders rather than for analysts. Each
+page title states the conclusion (it is a measure, so it updates with the data) and
+each card explains its figure in plain words on hover or via the "?" icon. The
+report is in Spanish.
 
-| Page | Purpose |
+| Page | What it answers |
 |---|---|
-| 1 · Executive summary (*Resumen ejecutivo*) | How much to order this Monday, how many products will run out before the order arrives, customer service and forecast accuracy |
-| 2 · Forecast and accuracy (*Previsión y precisión*) | How far off the forecast is, how much it improves on the moving average and how the error grows with the horizon |
-| 3 · Ordering policy and stock (*Política de pedido y stock*) | Stock and cost of the recommended policy against the simple rule and the other alternatives, at the same service level |
-| 4 · SKU detail (*Detalle por SKU*) | One product in one store: stock, days it will last, how much to order and the forecast with its likely range (P50 to P95). The product is picked with the page's own slicers (*Drill through* also works from any visual that shows the SKU) |
+| **1 · Executive summary** | How much to order this Monday (34,536 units, $71.6k), forecast accuracy, fill rate and which 23 products are about to run out |
+| **2 · Forecast and accuracy** | Error of each model (WAPE), improvement over the moving average, bias, P90 coverage and how error grows with the horizon |
+| **3 · Ordering policy and stock** | Stock, service and cost of each policy: the recommended one gives the same service as the simple rule with $38k less stock |
+| **4 · SKU detail** | Any product and store: actual sales, P50 and P95 forecast, stock, coverage and order |
 
-<!-- SCREENSHOTS: save them in docs/img/ with these names and remove the comment.
-![Page 1 · Executive summary](docs/img/informe_1_resumen.png)
-![Page 2 · Forecast and accuracy](docs/img/informe_2_prevision.png)
-![Page 3 · Ordering policy and stock](docs/img/informe_3_politica.png)
-![Page 4 · SKU detail](docs/img/informe_4_detalle_sku.png)
--->
+From the urgent products table on page 1, **right-click → Drill through** opens
+that product on a hidden detail page, and the Back button returns to the summary.
 
-*(Report screenshots: coming soon.)*
+<!-- SCREENSHOTS: same images as in the Spanish section. -->
 
-- What each visual does and the story it tells (in Spanish): [docs/informe_powerbi.md](docs/informe_powerbi.md).
-- Data model, DAX measures and page design (in Spanish):
-  [PowerBI/guia_modelo_powerbi.md](PowerBI/guia_modelo_powerbi.md).
+**Opening the report.** The repository stores the report as a Power BI project
+(`PowerBI/StockSentinel.pbip`, plain text: JSON and TMDL) without the imported data.
+After generating the Parquet files (see *Running it*), open the `.pbip` in Power BI
+Desktop, go to **Transform data → Edit parameters**, set `RutaPowerBI` to your
+`output\powerbi\` folder and click **Refresh**.
 
-#### Opening the report
-
-The report is saved as a Power BI project
-([PowerBI/StockSentinel.pbip](PowerBI/StockSentinel.pbip)): it is made of text
-files, so its pages, visuals and measures can be read on GitHub. The project
-**does not include the data**, so you need to generate it before opening it:
-
-1. Run the pipeline (see [Running it](#running-it)) to create `output/powerbi/*.parquet`.
-2. Open `PowerBI/StockSentinel.pbip` in Power BI Desktop.
-3. In **Transform data → Edit parameters**, set **RutaPowerBI** to the
-   `output\powerbi\` folder of your copy of the project (ending with `\`). The value
-   it comes with is the path on the author's computer, which will not exist on yours.
-4. Click **Refresh**.
+Data model and DAX measures (in Spanish): [PowerBI/guia_modelo_powerbi.md](PowerBI/guia_modelo_powerbi.md).
+Page design and filters (in Spanish): [PowerBI/guia_vistas_powerbi.html](PowerBI/guia_vistas_powerbi.html).
+What each visual does and the story it tells: [docs/informe_powerbi.md](docs/informe_powerbi.md#english).
 
 ---
 
@@ -359,6 +496,7 @@ From the project root, in this order:
 python -m src.datos.descargar_m5          # 1. Download M5 into data/raw/m5 (~50 MB)
 python -m src.datos.preparar_m5           # 2. Sample of 1,500 weekly series -> data/procesado/
 python -m src.prevision.ejecutar_backtest # 3. Backtest of the 4 models -> output/prevision/ (~20 min)
+python -m src.prevision.graficos          #    Model chart in docs/img/
 python -m src.politica.ejecutar           # 4. Ordering policy and simulation -> output/politica/ (~2 min)
 python -m src.politica.graficos           #    Charts in docs/img/
 python -m src.exportar.ejecutar           # 5. Star schema -> output/powerbi/ (checks the figures)
@@ -390,7 +528,7 @@ tests/             # forecasting and policy tests
 output/prevision/  # backtest metrics
 output/politica/   # policy comparison
 output/powerbi/    # star schema for Power BI
-PowerBI/           # report (.pbip project) and guides to the model and pages
+PowerBI/           # report (.pbip) and model and page guides
 .claude/           # ruff hook and regenerar-y-validar skill (Claude Code)
 docs/              # methodology, decisions and change log
 ```
@@ -398,14 +536,12 @@ docs/              # methodology, decisions and change log
 ### Documentation (in Spanish)
 
 - [docs/prevision.md](docs/prevision.md): data, models, backtest, metrics and results.
-- [docs/estudio_modelos.md](docs/estudio_modelos.md#english): comparative study of the four forecasting models, why LightGBM wins and the pros and cons of each.
-- [docs/estudio_modelos.md](docs/estudio_modelos.md): comparative study of the forecasting models.
+- [docs/estudio_modelos.md](docs/estudio_modelos.md#english): comparative study of the four forecasting models, why LightGBM wins and the pros and cons of each (English version included).
+- [docs/informe_powerbi.md](docs/informe_powerbi.md#english): what each visual in the report does and the story it tells (English version included).
 - [docs/politica_pedido.md](docs/politica_pedido.md): ordering policy, simulation,
   same-service comparison and typical interview questions.
-- [docs/informe_powerbi.md](docs/informe_powerbi.md): what each visual in the report does and the story it tells.
 - [docs/cambios.md](docs/cambios.md): change log and its effect on the figures.
-- [PowerBI/guia_modelo_powerbi.md](PowerBI/guia_modelo_powerbi.md): Power BI model, measures,
-  page design and control figures.
+- [PowerBI/guia_modelo_powerbi.md](PowerBI/guia_modelo_powerbi.md): Power BI model and control figures.
 
 ### Limitations
 
@@ -417,6 +553,11 @@ docs/              # methodology, decisions and change log
 
 M5 Forecasting (Walmart), released for the Kaggle competition
 *m5-forecasting-accuracy*. The data is not included in this repository.
+
+**Same data, own evaluation.** The backtest, sample and metrics were built for this
+project. The figures cannot be compared with the Kaggle leaderboard: the
+competition forecasts daily sales for all 30,490 series and uses another metric
+(WRMSSE), while this project forecasts weeks for 1,500 series and measures WAPE.
 
 ### Tech stack
 

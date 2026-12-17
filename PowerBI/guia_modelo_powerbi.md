@@ -199,31 +199,29 @@ Con la política "Servicio 95 %" salen 34.536 unidades a pedir y 1 SKU en riesgo
 
 ---
 
-## 5. Página a página (diseño del informe)
+## 5. Página a página (diseño para operaciones)
 
-El informe tiene **4 páginas** y está guardado como proyecto `.pbip` (`PowerBI/StockSentinel.Report/definition`, un `page.json` y un `visual.json` por visual). Se abre en la página 1. La vista general de cada página, con la tabla de filtros, está en `PowerBI/guia_vistas_powerbi.html`; qué historia cuenta cada visual está en `docs/informe_powerbi.md`.
+El informe está pensado para una persona de operaciones, no para un analista. Hay tres reglas:
 
-Reglas de diseño:
+- **El título de cada página dice la conclusión** ("Este lunes toca pedir 34.536 unidades…"), no el tema. Es un título dinámico calculado con una medida, así que cambia con los datos.
+- **Se usa lenguaje de negocio**: "acierto de la previsión", "clientes bien atendidos" o "productos urgentes" en lugar de WAPE, fill rate o P95. Los términos técnicos (WAPE, fill rate, P95) se explican en la ayuda de cada tarjeta (medidas `Ayuda …`, al pasar el ratón o en el icono "?").
+- **Pocos visuales y grandes**: 3 o 4 tarjetas y 1 o 2 visuales por página.
 
-- **El titular de cada página dice la conclusión** ("Este lunes toca pedir 34.536 unidades por $71,6 k"), no el tema. Es una tarjeta (nueva) sin etiqueta con una medida de texto (`Título …`), así que cambia con los datos y con los segmentadores.
-- **Cada tarjeta lleva su ayuda**: la medida `Ayuda …` correspondiente está en el pozo **Información sobre herramientas**, de modo que al pasar el ratón se lee qué es la cifra, cómo leerla y su valor actual.
-- **Pocos visuales y grandes**: 3 o 4 tarjetas y 2 o 3 gráficos por página, con segmentadores de tienda y categoría a la derecha.
-- **Política y modelo fijados con filtros, no con segmentadores**: quien hace los pedidos no tiene que elegir método. Donde no se comparan políticas se fija "Servicio 95 %" (`dim_politica[tipo]` = servicio_calibrado) y donde no se comparan modelos, el campeón (`dim_modelo[es_campeon]` = True).
+Diseño visual de cada página, con sus filtros: [guia_vistas_powerbi.html](guia_vistas_powerbi.html).
 
-**Filtros (resumen).** En las **páginas 1 y 4** hay dos filtros de página: `dim_politica[tipo]` = servicio_calibrado y `dim_modelo[es_campeon]` = True. En las **páginas 2 y 3** no hay filtro de página de política ni de modelo, porque esas páginas comparan modelos o políticas; los filtros van en las tarjetas que necesitan un solo valor.
+### 5.0 Lo que hay que añadir al modelo antes de empezar
 
-| Página | Filtro de página | Filtros de visual |
-|---|---|---|
-| 1 · Resumen ejecutivo | `tipo` = servicio_calibrado; `es_campeon` = True | Líneas: `semana_inicio` ≥ 01/02/2016 (últimas 16 semanas, filtrado avanzado) |
-| 2 · Previsión y precisión | Ninguno de modelo ni de política | Las 4 tarjetas: `es_campeon` = True |
-| 3 · Política de pedido y stock | Ninguno de política | Tarjetas "Nivel de servicio de ciclo" y "Ahorro vs regla simple ($)": `tipo` = servicio_calibrado |
-| 4 · Detalle por SKU | `tipo` = servicio_calibrado; `es_campeon` = True; obtener detalles con `sku_id` + `tienda_id` | Tabla de próximas semanas y tabla de datos del producto: `fact_prevision[tipo]` = futuro |
-
-### 5.0 Lo que el informe añade al modelo
-
-**Columnas calculadas con nombres legibles** (para ejes y leyendas):
+**Columnas calculadas con nombres para operaciones** (para usar en ejes y leyendas):
 
 ```DAX
+-- en dim_politica
+Nombre operaciones =
+SWITCH ( dim_politica[tipo],
+    "servicio_calibrado", "Método recomendado",
+    "regla_simple", "Método anterior (media + 80 %)",
+    "minimo_coste", "Máximo servicio",
+    IF ( dim_politica[cuantil_objetivo] = 0.5, "Pedir solo lo previsto", dim_politica[etiqueta] ) )
+
 -- en dim_modelo: nombres de los modelos, para el eje de barras de la página 2
 Nombre modelo =
 SWITCH ( dim_modelo[modelo],
@@ -239,38 +237,45 @@ SWITCH ( dim_modelo[modelo],
     "lightgbm", "Previsión actual",
     "media_movil_4", "Media de 4 semanas",
     "holt_winters", "Método estacional",
-    "naive_estacional", "Repetir el año pasado",
-    dim_modelo[modelo] )
-
--- en dim_politica
-Nombre operaciones =
-SWITCH ( dim_politica[tipo],
-    "servicio_calibrado", "Método recomendado",
-    "regla_simple", "Método anterior (media + 80 %)",
-    "minimo_coste", "Máximo servicio",
-    SWITCH ( dim_politica[cuantil_objetivo],
-        0.5, "Pedir solo lo previsto",
-        0.8, "Previsto + colchón pequeño",
-        0.9, "Previsto + colchón medio",
-        dim_politica[etiqueta] ) )
+    "naive_estacional", "Repetir el año pasado" )
 ```
 
-**Medidas de la carpeta "5 Operaciones"** (las que usa el informe):
+**Medidas nuevas** (en _Medidas, carpeta "5 Operaciones"):
 
 ```DAX
 Acierto de la previsión = 1 - [WAPE]
 
--- Tienda-producto con stock para menos de 7 días en el último lunes (filtra UNA política)
+Acierto (de 10) = FORMAT ( ROUND ( [Acierto de la previsión] * 10, 0 ), "0" ) & " de 10"
+
+Clientes bien atendidos (de 100) = FORMAT ( ROUND ( [Fill rate] * 100, 0 ), "0" ) & " de 100"
+
+Semanas sin agotar (de 100) = FORMAT ( ROUND ( [Nivel de servicio de ciclo] * 100, 0 ), "0" ) & " de 100"
+
+-- Recuentos del semáforo (tienda-producto en el último lunes; filtra UNA política)
 Productos urgentes =
 VAR _ult = [Última fecha de pedido]
 RETURN COUNTROWS ( FILTER ( CALCULATETABLE ( fact_pedido, fact_pedido[fecha_pedido_key] = _ult ),
     fact_pedido[demanda_diaria_p50] > 0
         && fact_pedido[stock_disponible] < 7 * fact_pedido[demanda_diaria_p50] ) ) + 0
 
--- Semáforo de un producto-tienda
+Productos pronto =
+VAR _ult = [Última fecha de pedido]
+RETURN COUNTROWS ( FILTER ( CALCULATETABLE ( fact_pedido, fact_pedido[fecha_pedido_key] = _ult ),
+    fact_pedido[demanda_diaria_p50] > 0
+        && fact_pedido[stock_disponible] >= 7 * fact_pedido[demanda_diaria_p50]
+        && fact_pedido[stock_disponible] < 14 * fact_pedido[demanda_diaria_p50] ) ) + 0
+
+Productos bien =
+VAR _ult = [Última fecha de pedido]
+RETURN COUNTROWS ( FILTER ( CALCULATETABLE ( fact_pedido, fact_pedido[fecha_pedido_key] = _ult ),
+    fact_pedido[stock_disponible] >= 14 * fact_pedido[demanda_diaria_p50] ) ) + 0
+
+-- Etiqueta de la tabla de pedido
 Estado =
 VAR d = [Días de cobertura]
 RETURN SWITCH ( TRUE (), ISBLANK ( d ), BLANK (), d < 7, "Urgente", d < 14, "Pronto", "Bien" )
+
+Dinero parado en almacén ($) = [Stock medio ($)]
 
 Ahorro de stock vs método anterior ($) =
 CALCULATE ( [Stock medio ($)], REMOVEFILTERS ( dim_politica ), dim_politica[tipo] = "regla_simple" )
@@ -282,86 +287,62 @@ CALCULATE (
     fact_prevision[tipo] = "futuro", dim_modelo[es_campeon] = TRUE () )
 ```
 
-La carpeta también tiene medidas que el informe actual no usa, pero que sirven para otras vistas: `Acierto (de 10)`, `Clientes bien atendidos (de 100)`, `Semanas sin agotar (de 100)`, `Productos pronto` (7 a 14 días de stock), `Productos bien` (14 días o más), `Dinero parado en almacén ($)` y `Título Qué pedir`. Comprobación con "Servicio 95 %": 23 urgentes, 560 pronto y 909 bien.
-
-**Titulares dinámicos** (carpeta `5 Operaciones\Títulos`):
+**Títulos dinámicos** (cada uno es una medida de texto que se usa como título del visual o en una tarjeta de texto grande):
 
 ```DAX
-Título Esta semana =        -- página 1
+Título Esta semana =
 "Este lunes toca pedir " & FORMAT ( [Pedido recomendado (uds)], "#,0" )
     & " unidades por $" & FORMAT ( [Pedido recomendado ($)] / 1000, "#,0.0" ) & " k"
 
-Título Fiabilidad =         -- página 2
-"La previsión acierta " & CALCULATE ( [Acierto (de 10)], dim_modelo[es_campeon] = TRUE () )
-    & " unidades y mejora a los métodos sencillos"
+Título Qué pedir =
+[Productos urgentes] & " productos se agotan antes de que llegue el pedido: pídelos primero"
 
-Título Por qué =            -- página 3
+Título Producto =
+VAR n = DISTINCTCOUNT ( dim_producto[sku_id] )
+VAR prod =
+    SWITCH ( TRUE (),
+        ISFILTERED ( dim_producto[sku_id] ) = FALSE (), "Todos los productos",
+        n = 1, SELECTEDVALUE ( dim_producto[sku_id] ),
+        n & " productos" )
+VAR tienda = SELECTEDVALUE ( dim_tienda[tienda_id], "todas las tiendas" )
+RETURN
+    prod & " en " & tienda & ": esperamos vender unas "
+        & FORMAT ( [Previsión próximas semanas (media)], "#,0" ) & " unidades por semana"
+
+Título Por qué =
 "Con el método recomendado tenemos el mismo servicio con $"
     & FORMAT ( [Ahorro de stock vs método anterior ($)] / 1000, "#,0" ) & " k menos de stock"
 
-Título Producto =           -- página 4
-SELECTEDVALUE ( dim_producto[sku_id], "Elige un producto" ) & " en "
-    & SELECTEDVALUE ( dim_tienda[tienda_id], "todas las tiendas" )
-    & ": esperamos vender unas " & FORMAT ( [Previsión próximas semanas (media)], "#,0" ) & " unidades por semana"
+Título Fiabilidad =
+"La previsión acierta " & CALCULATE ( [Acierto (de 10)], dim_modelo[es_campeon] = TRUE () )
+    & " unidades y mejora a los métodos sencillos"
 ```
 
-Cómo poner un titular: una **tarjeta (nueva)** sin etiqueta de categoría, con la medida de título, a 28 pt.
+Cómo poner un título dinámico: selecciona el visual, ve a **Formato → General → Título → Texto → fx**, elige "Valor del campo" y la medida. Para el titular grande de la página, usa una **tarjeta (nueva)** sin etiqueta y con la medida de título, a 28 pt.
 
-**Textos de ayuda (carpeta `6 Ayuda`).** Hay una medida de texto `Ayuda <medida>` por cada tarjeta (por ejemplo `Ayuda WAPE`, `Ayuda Fill rate`, `Ayuda Días de cobertura`, `Ayuda Estado`). Cada una explica en lenguaje sencillo qué es la cifra, cómo se lee y qué valor es bueno, y termina con el valor actual ("Ahora: 30,6 %."). Respetan los filtros del visual. Para usarlas:
-- **Al pasar el ratón por la tarjeta:** arrastra la medida `Ayuda …` al pozo **Información sobre herramientas** del visual (así está hecho en el informe).
+**Textos de ayuda (carpeta `6 Ayuda`).** Hay una medida de texto `Ayuda <medida>` por cada tarjeta (por ejemplo `Ayuda WAPE`, `Ayuda Fill rate`, `Ayuda Días de cobertura`). Cada una explica en lenguaje sencillo qué es la cifra, cómo se lee y qué valor es bueno, y termina con el valor actual ("Ahora: 30,6 %."). Respetan los filtros del visual. Para usarlas:
+- **Al pasar el ratón por la tarjeta:** arrastra la medida `Ayuda …` al pozo **Información sobre herramientas** del visual.
 - **En el icono "?" del encabezado:** Formato → General → Iconos del encabezado → activa **Ayuda**, y en su texto pulsa **fx** → Valor del campo → la medida `Ayuda …` (si tu versión no muestra **fx** ahí, usa el pozo de información sobre herramientas).
 
-Si añades una medida de ayuda como tooltip a un gráfico, escribe el título a mano: si no, Power BI lo completa con "y Ayuda …".
+Política por defecto: en las páginas 1 y 4 (y en la de urgentes), en lugar de un segmentador de política, pon un **filtro de página** `dim_politica[tipo] = "servicio_calibrado"`. El usuario de operaciones no tiene que elegir método.
 
-### Página 1 · Resumen ejecutivo
-**Para qué sirve:** en 10 segundos, cuánto pedir este lunes, cuántos productos están en riesgo y si la previsión es fiable.
+### Las páginas del informe
 
-- **Filtros de página:** `dim_politica[tipo]` = servicio_calibrado y `dim_modelo[es_campeon]` = True.
-- **Titular:** `Título Esta semana` ("Este lunes toca pedir 34.536 unidades por $71,6 k").
-- **Segmentadores:** tienda (`dim_tienda[tienda_id]`) y categoría (`dim_producto[categoria]`).
-- **4 tarjetas:**
-  - `Pedido recomendado ($)` con `Pedido recomendado (uds)` debajo: **$71,6 k / 34.536 uds**.
-  - `Productos urgentes`, renombrada en el visual "Productos urgentes (tienda-SKU)", en rojo: **23** combinaciones tienda-producto con stock para menos de 7 días.
-  - `Fill rate`: **98,3 %**.
-  - `Acierto de la previsión` (1 − WAPE del campeón): **69,4 %**.
-- **Gráfico de líneas** "Vendido" frente a "Previsto": eje `dim_fecha[semana_inicio]`, valores `Real backtest` y `Previsión P50`. Filtro de visual en `semana_inicio`: **filtrado avanzado** "es posterior o igual a 01/02/2016" (no sirve la fecha relativa, ver trampa 10).
-- **Columnas agrupadas** "Pedido recomendado ($) por categoría": eje `dim_producto[categoria]`, valor `Pedido recomendado ($)`, tooltip `Ayuda Pedido recomendado ($)`.
+El informe final tiene **cuatro páginas visibles y una oculta**. El detalle de cada visual y de sus filtros está en [guia_vistas_powerbi.html](guia_vistas_powerbi.html).
 
-### Página 2 · Previsión y precisión
-**Para qué sirve:** demostrar que LightGBM mejora a la referencia simple (la media móvil de 4 semanas), cuánto se equivoca y que su rango alto (P90) está bien calibrado.
+| Página | Titular (medida) | Qué responde |
+|---|---|---|
+| 1 · Resumen ejecutivo | `Título Esta semana` | Cuánto pedir este lunes, acierto, fill rate, productos urgentes y la tabla de los que están a punto de agotarse |
+| 2 · Previsión y precisión | `Título Fiabilidad` | WAPE, mejora frente a la media móvil, sesgo y cobertura P90; WAPE por modelo y por horizonte |
+| 3 · Política de pedido y stock | `Título Por qué` | Stock, servicio y coste de las 6 políticas; ahorro frente a la regla simple al mismo servicio |
+| 4 · Detalle por SKU | `Título Producto` | Cualquier producto y tienda, elegidos con segmentadores (admiten varios SKU): ventas, P50, P95, stock y pedido |
+| Detalle por SKU urgentes (oculta) | `Título Producto` | La misma vista, pero solo se abre con **Obtener detalles** desde la tabla de la página 1 |
 
-- **Sin filtro de página de modelo ni de política**: las barras tienen que ver los 4 modelos.
-- **Titular:** `Título Fiabilidad`.
-- **Segmentadores:** tienda, categoría y `dim_producto[patron_demanda]` (para ver cómo empeora el error en productos intermitentes o erráticos). No hay segmentador de política: aquí no filtraría nada.
-- **4 tarjetas**, cada una con filtro de visual `es_campeon` = True (no como filtro de página): `WAPE` **30,6 %**, `Mejora vs media móvil` **+11,1 %**, `Sesgo` **−3,5 %** y `Cobertura P90` **88,9 %**.
-- **Columnas agrupadas "WAPE por modelo"**: eje con el nombre legible del modelo (columna calculada `dim_modelo[Nombre modelo]`: LightGBM, Media móvil 4 sem., Holt-Winters, Naive estacional; en esta página técnica se usan los nombres de los modelos), valor `WAPE`, orden ascendente. Salen 30,6 %, 34,4 %, 40,0 % y 55,1 %.
-- **Gráfico de líneas "WAPE por antelación"**: eje `fact_prevision[horizonte_semanas]` (1 a 4), valor `WAPE`. Para lightgbm el error crece de **26,5 %** a 1 semana a **33,7 %** a 4 semanas. Como la página no fija el modelo, el visual lleva su propio filtro `es_campeon` = True; sin él mezclaría los 4 modelos.
+Reglas de navegación:
 
-### Página 3 · Política de pedido y stock
-**Para qué sirve:** mostrar que "Servicio 95 %" da el mismo servicio que la regla simple con unos 38 k$ menos de stock (−24 %) y un 22 % menos de coste, y compararla con el resto de políticas, incluida la de mínimo coste.
-
-- **Sin filtro de página de política**: los gráficos comparan las 6. El filtro de modelo no hace falta (el modelo no filtra la simulación).
-- **Titular:** `Título Por qué` ("…con $38 k menos de stock").
-- **3 tarjetas:**
-  - `Ahorro de stock vs método anterior ($)`: **38,0 k$**. La medida ya fija las dos políticas, no necesita filtro.
-  - `Ahorro vs regla simple ($)`, con filtro de visual `tipo` = servicio_calibrado y nombre en el visual "Ahorro vs regla simple ($) (política calibrada)": **18,5 k$** al año (en la tarjeta, unos $19 k). Sin el filtro suma las 6 políticas y da −$670 k.
-  - `Nivel de servicio de ciclo`, con el mismo filtro de visual y nombre "Nivel de servicio de ciclo (política calibrada)": **96,3 %**.
-- **Dispersión "stock frente a servicio"**: detalles `dim_politica[etiqueta]`, X `Stock medio ($)`, Y `Nivel de servicio de ciclo`, tamaño `Coste total política ($)`. Enseña la curva: más stock da más servicio, y "Servicio 95 %" queda a la izquierda de la regla simple a la misma altura.
-- **Barras apiladas "coste por política"**: eje `dim_politica[etiqueta]`, valores `Coste de mantenimiento ($)` + `Margen perdido ($)`. Se ve que las políticas baratas en stock pierden mucho margen por roturas.
-- **Matriz de políticas**: filas `dim_politica[etiqueta]` (ordenada por `orden`, con los nombres P50, P80, P90, Servicio 95 %, Mínimo coste y Regla simple (+80%)); valores `Nivel de servicio de ciclo`, `Fill rate`, `Stock medio ($)`, `Coste total política ($)`, `Sobrecoste vs mínimo coste ($)` y `Ahorro vs regla simple ($)`. Debe reproducir la tabla de la sección 4.3.
-
-### Página 4 · Detalle por SKU
-**Para qué sirve:** ver qué pasa con un producto en una tienda y cuánto pedir de él. Es una página de **obtener detalles** (drill-through).
-
-- **Filtros de página:** `tipo` = servicio_calibrado y `es_campeon` = True. **Campos de obtener detalles:** `dim_producto[sku_id]` y `dim_tienda[tienda_id]`. Desde un visual de otra página que muestre el producto (`sku_id`): clic derecho → **Obtener detalles → Detalle por SKU**. Ahora mismo ninguna de las páginas 1 a 3 muestra productos sueltos, así que lo habitual es abrir la página y elegir el producto con los segmentadores. Power BI añade el botón "Atrás" (arriba a la izquierda).
-- **Segmentadores:** `sku_id` (con búsqueda) y tienda, para usar la página también sin venir de otra.
-- **Titular:** `Título Producto` ("<sku_id> en <tienda>: esperamos vender unas N unidades por semana"; sin producto elegido dice "Elige un producto").
-- **4 tarjetas:** `Stock disponible (uds)`, `Días de cobertura` (formato `0,0 "días"`), `Pedido recomendado (uds)` y `Estado` (Urgente, Pronto o Bien). Sin producto elegido muestran el total: **64.376 uds** de stock y **34.536 uds** a pedir.
-- **Gráfico de líneas con banda:** eje `semana_inicio`; `Real backtest` ("Vendido"), `Previsión P50` ("Lo más probable") y `Previsión P95 (un SKU)` ("Para ir seguros"). Esta última solo se dibuja con un único `sku_id` en contexto: sumar el P95 de muchos productos no da el P95 del total, sale muy por encima. Como banda: Formato → Barras de error en `Previsión P50`, límite superior `Previsión P95 (un SKU)`, límite inferior `Previsión P50`, estilo "Área".
-- **Tabla "Próximas semanas":** `semana_inicio` (como "Semana"), `Previsión P50` y `Previsión P95` (titulada "P95 suma SKU"), con filtro de visual `fact_prevision[tipo]` = futuro. Con varios productos, la columna P95 es la **suma** del P95 de cada SKU, no un P95 del total.
-- **Tabla de datos del producto:** `categoria`, `clase_abc` ("Clase"), `patron_demanda` ("Patrón") y `precio_medio` ("Precio medio"). Se usa una tabla y no un cuadro de texto porque un cuadro de texto no cambia con el producto.
-
----
+- **Por qué hay dos páginas de detalle.** Una página de drill-through visible se queda con el último producto que se abrió desde la tabla, aunque luego se entre por la pestaña. Por eso la de urgentes está **oculta**: solo se llega con clic derecho → Obtener detalles, siempre con el producto elegido, y se vuelve con el botón Atrás. La página 4 visible no tiene campos en "Obtener detalles" y se filtra solo con sus segmentadores.
+- **Segmentadores sincronizados** (Tienda, Categoría, SKU) en todas las páginas salvo en la de urgentes, que no tiene segmentadores: su filtro viene del drill-through.
+- **La línea P95 solo se dibuja con un producto elegido** (`Previsión P95 (un SKU)`), porque la suma de los P95 de varios productos no es el P95 del total. La leyenda del gráfico lo avisa.
 
 ## 6. Trampas habituales (resumen)
 
@@ -382,12 +363,11 @@ Si añades una medida de ayuda como tooltip a un gráfico, escribe el título a 
 
 Si después de tocar algo dudas, crea una tabla con `dim_politica[etiqueta]` y las medidas de política. Con "Servicio 95 %" debe salir **96,3 % de servicio de ciclo, 98,3 % de fill rate, 119,2 k$ de stock medio y 64,7 k$ de coste total** (son las cifras `control_p95` de `output/powerbi/_metadata.json`). En precisión, lightgbm debe dar **30,6 % de WAPE**. Si no salen esas cifras, revisa los filtros del visual o de la página.
 
-En el informe de 4 páginas (`guia_vistas_powerbi.html`), con los filtros bien puestos deben salir: **pedido recomendado $71,6 k / 34.536 uds, 23 productos urgentes, stock disponible 64.376 uds, fill rate 98,3 %, servicio de ciclo 96,3 %, WAPE 30,6 % y mejora frente a la media móvil +11 %**.
+En el informe (`guia_vistas_powerbi.html`), con los filtros bien puestos deben salir: **pedido recomendado $71,6 k / 34.536 uds, 23 productos urgentes, stock disponible 64.376 uds, fill rate 98,3 %, servicio de ciclo 96,3 %, WAPE 30,6 % y mejora frente a la media móvil +11 %**.
 
 ## 8. Actualizar los datos
 
 1. Con Claude Code, usa la skill **regenerar-y-validar**: ejecuta en orden datos, previsión, política y exportación, y compara las cifras de control con la ejecución anterior. A mano: `src/prevision`, `src/politica` y `python -m src.exportar.ejecutar`. Este último escribe `output/powerbi/` y falla si los KPI calculados con las fórmulas DAX no cuadran con la simulación.
 2. En Power BI: **Inicio → Actualizar**.
-3. Si mueves la carpeta del proyecto o lo abres en otro ordenador, cambia el parámetro **RutaPowerBI** en **Transformar datos → Editar parámetros** a la carpeta `output\powerbi\` de tu copia (con la barra final) y pulsa **Actualizar**. El valor guardado en el `.pbip` es la ruta del autor.
+3. Si mueves la carpeta del proyecto, cambia el parámetro **RutaPowerBI** en Transformar datos → Administrar parámetros.
 
-Documento de diseño completo: https://claude.ai/artifact/DUrbn89zuj3ujLpdwKeC1W

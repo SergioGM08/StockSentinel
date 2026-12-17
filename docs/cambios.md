@@ -6,28 +6,44 @@ cosa.
 
 ---
 
-## 2026-12-17 · Informe más limpio, estudio de modelos y documentación del informe
+## 2026-12-17 · Página de detalle oculta y documentación final
 
 ### Resumen
 
-Cambios técnicos y de documentación antes de publicar el proyecto. No cambia ningún
-dato ni ninguna cifra de control.
+Últimos retoques antes de publicar el repositorio. No cambia ningún dato ni
+ninguna cifra de control.
 
-- **Filtros del informe.** Se quitan los filtros de página vacíos. En la página 2 el
-  gráfico "WAPE por antelación" lleva su propio filtro `es_campeon = True`, porque la
-  página no fija el modelo y sin él mezclaba los 4 (ahora 26,5 % a 1 semana →
-  33,7 % a 4).
-- **Nombres legibles.** Nueva columna calculada `dim_modelo[Nombre modelo]`
-  (LightGBM, Media móvil 4 sem., Holt-Winters, Naive estacional) para el eje de las
-  barras de la página 2. En la página 3 las barras y la matriz usan `etiqueta` y la
-  matriz ya no tiene fila de total, que sumaba políticas que no se pueden sumar.
-- **Apertura.** El informe se abre en la página 1 (Resumen ejecutivo).
-- **Documentación.** Se borra `PowerBI/pasos_arreglo_filtros.md` (pasos ya
-  aplicados). El README y las guías describen el informe real de 4 páginas y cómo
-  abrir el `.pbip`. Nuevos `docs/estudio_modelos.md` (por qué cada modelo, resultados
-  y ventajas e inconvenientes) y `docs/informe_powerbi.md` (qué hace cada visual y
-  qué historia cuenta), en español e inglés. `CLAUDE.md` nombra la media móvil de 4
-  semanas como cuarto modelo de referencia.
+- **Dos páginas de detalle.** La página de drill-through visible se quedaba con el
+  último producto abierto desde la tabla aunque luego se entrara por la pestaña. Ahora
+  hay una página **Detalle por SKU urgentes**, oculta, a la que solo se llega con
+  Obtener detalles desde la tabla de la página 1 (y se vuelve con Atrás), y una página
+  **Detalle por SKU** visible, sin drill-through, que se filtra con los segmentadores.
+- **Segmentadores sincronizados** (Tienda, Categoría, SKU) en todas las páginas salvo
+  en la de urgentes. En Detalle por SKU se pueden elegir varios productos: el título
+  lo dice ("N productos en…") y la leyenda avisa de que la línea P95 solo aparece con
+  un producto.
+- **Documentación.** El README y la sección 5 de `PowerBI/guia_modelo_powerbi.md`
+  describían un diseño antiguo de 5 páginas; ahora describen el informe real. Se
+  quitan los enlaces a borradores privados y se añade cómo abrir el `.pbip` en otro
+  equipo (parámetro `RutaPowerBI`).
+- **`.gitignore`**: se excluye `.claude/worktrees/` (copias de trabajo temporales).
+- **Comparación de modelos en el README**: apartado con la idea y la matemática de
+  los 4 modelos y sus resultados, y gráfico nuevo `docs/img/prevision_modelos.png`
+  (`python -m src.prevision.graficos`, a partir de los CSV de `output/prevision/`).
+- **Filtros y nombres.** Se quitan los filtros de página vacíos y el informe se abre
+  en el Resumen ejecutivo. En Previsión y precisión el gráfico "WAPE por antelación"
+  lleva su propio filtro `es_campeon = True`, porque la página no fija el modelo y sin
+  él mezclaba los 4 (ahora 26,5 % a 1 semana → 33,7 % a 4), y las barras usan la nueva
+  columna calculada `dim_modelo[Nombre modelo]` (LightGBM, Media móvil 4 sem.,
+  Holt-Winters, Naive estacional). En Política de pedido y stock las barras y la
+  matriz usan `etiqueta` y la matriz ya no tiene fila de total, que sumaba políticas
+  que no se pueden sumar.
+- **Estudio y explicación del informe.** Nuevos `docs/estudio_modelos.md` (cómo
+  funciona cada modelo, resultados por horizonte, categoría, nivel y rotación, y
+  ventajas e inconvenientes) y `docs/informe_powerbi.md` (qué hace cada visual y qué
+  historia cuenta), en español e inglés. Se borra `PowerBI/pasos_arreglo_filtros.md`
+  (pasos ya aplicados) y `CLAUDE.md` nombra la media móvil de 4 semanas como cuarto
+  modelo.
 
 ---
 

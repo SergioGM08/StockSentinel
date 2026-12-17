@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
   "name": "29cd86faebceb2e23b54",
   "position": {
-    "x": 15.763546798029557,
-    "y": 400.39408866995075,
+    "x": 16.313725490196077,
+    "y": 400.31372549019608,
     "z": 8000,
-    "height": 644.72906403940885,
-    "width": 1201.1822660098521,
+    "height": 643.76470588235293,
+    "width": 927.37254901960785,
     "tabOrder": 7000
   },
   "visual": {
@@ -46,7 +46,8 @@
                 }
               },
               "queryRef": "_Medidas.Real backtest",
-              "nativeQueryRef": "Real backtest"
+              "nativeQueryRef": "Ventas reales",
+              "displayName": "Ventas reales"
             },
             {
               "field": {
@@ -56,11 +57,27 @@
                       "Entity": "_Medidas"
                     }
                   },
-                  "Property": "Previsión P50"
+                  "Property": "Previsión (pasado)"
                 }
               },
-              "queryRef": "_Medidas.Previsión P50",
-              "nativeQueryRef": "Previsión P50"
+              "queryRef": "_Medidas.Previsión (pasado)",
+              "nativeQueryRef": "Previsión P50 (pasado)",
+              "displayName": "Previsión P50 (pasado)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Previsión (futuro)"
+                }
+              },
+              "queryRef": "_Medidas.Previsión (futuro)",
+              "nativeQueryRef": "Previsión P50 (futuro)",
+              "displayName": "Previsión P50 (futuro)"
             }
           ]
         }
@@ -104,6 +121,118 @@
             }
           }
         }
+      ],
+      "dataPoint": [
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "ThemeDataColor": {
+                      "ColorId": 1,
+                      "Percent": 0.4
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "_Medidas.Real backtest"
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "ThemeDataColor": {
+                      "ColorId": 4,
+                      "Percent": 0
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "_Medidas.Previsión (pasado)"
+          }
+        }
+      ],
+      "lineStyles": [
+        {
+          "properties": {
+            "interpolationSmooth": {
+              "expr": {
+                "Literal": {
+                  "Value": "'cardinal'"
+                }
+              }
+            },
+            "interpolationSmoothParam": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "_Medidas.Real backtest"
+          }
+        },
+        {
+          "properties": {
+            "interpolationSmooth": {
+              "expr": {
+                "Literal": {
+                  "Value": "'cardinal'"
+                }
+              }
+            },
+            "interpolationSmoothParam": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "_Medidas.Previsión (pasado)"
+          }
+        },
+        {
+          "properties": {
+            "interpolationSmooth": {
+              "expr": {
+                "Literal": {
+                  "Value": "'cardinal'"
+                }
+              }
+            },
+            "interpolationSmoothParam": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "lineStyle": {
+              "expr": {
+                "Literal": {
+                  "Value": "'dashed'"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "_Medidas.Previsión (futuro)"
+          }
+        }
       ]
     },
     "visualContainerObjects": {
@@ -128,6 +257,39 @@
         }
       ],
       "actionButtonSection": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Ventas reales vs. previstas (unidades por semana)'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
         {
           "properties": {
             "show": {
@@ -197,6 +359,20 @@
             }
           ]
         }
+      },
+      {
+        "name": "acdc46a1a10c14495785",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Medidas"
+              }
+            },
+            "Property": "Real backtest"
+          }
+        },
+        "type": "Advanced"
       }
     ]
   }

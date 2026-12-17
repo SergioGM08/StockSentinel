@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
   "name": "2d031174e6221c8d8145",
   "position": {
-    "x": 1254.7783251231526,
-    "y": 400.39408866995075,
+    "x": 971.29411764705878,
+    "y": 400.31372549019608,
     "z": 9000,
-    "height": 644.72906403940885,
-    "width": 644.72906403940885,
+    "height": 646.27450980392155,
+    "width": 451.76470588235293,
     "tabOrder": 8000
   },
   "visual": {
@@ -88,6 +88,26 @@
         "isDefaultSort": true
       }
     },
+    "objects": {
+      "dataPoint": [
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "ThemeDataColor": {
+                      "ColorId": 4,
+                      "Percent": 0
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
     "visualContainerObjects": {
       "dropShadow": [
         {
@@ -115,7 +135,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Pedido recomendado ($) por categoría'"
+                  "Value": "'Cuánto comprar por categoría'"
                 }
               }
             }
