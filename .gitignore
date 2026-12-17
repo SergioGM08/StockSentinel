@@ -9,6 +9,8 @@ __pycache__/
 
 # Configuración local de Claude Code (la compartida, .claude/settings.json, sí se sube)
 .claude/settings.local.json
+# Copias de trabajo temporales que crea Claude Code
+.claude/worktrees/
 
 # Datos: M5 original y muestra procesada. Pesan y se regeneran con src/datos/
 # (descargar_m5.py y preparar_m5.py), así que no se versionan.

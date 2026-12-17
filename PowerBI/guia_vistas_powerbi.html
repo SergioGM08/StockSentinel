@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>StockSentinel · Guía de vistas Power BI (borrador)</title>
+<title>StockSentinel · Guía de vistas Power BI</title>
 <style>
 body{font-family:Segoe UI,Arial,sans-serif;margin:0;background:#f4f5f7;color:#222;line-height:1.5}
 main{max-width:1040px;margin:auto;padding:24px}
@@ -16,7 +16,7 @@ pre{background:#252423;color:#eee;padding:12px;overflow:auto;font-size:13px;bord
 .leg span{display:inline-block;padding:2px 8px;margin-right:6px;font-size:12px;border:1px dashed}
 </style></head><body><main>
 <h1>StockSentinel · Vistas en Power BI</h1>
-<p class="sub">Borrador de inspiración · 4 páginas · solo visuales nativos · nombres reales de <code>guia_modelo_powerbi.md</code> (tablas, columnas y medidas de <code>_Medidas</code>).</p>
+<p class="sub">4 páginas visibles y 1 oculta de detalle · solo visuales nativos · nombres reales de <code>guia_modelo_powerbi.md</code> (tablas, columnas y medidas de <code>_Medidas</code>).</p>
 <p class="leg"><span class="h" style="background:#dff3e4;border-color:#2e8b57">Titular / texto</span><span style="background:#fff3d6;border-color:#e0a100">Tarjeta / KPI</span><span style="background:#e8f1fb;border-color:#118dff">Gráfico / tabla</span><span style="background:#eee;border-color:#888">Segmentador</span></p>
 <p><b>Reglas generales:</b> lienzo 16:9; filtro de página <code>dim_politica[tipo] = "servicio_calibrado"</code> donde no se comparen políticas; <code>dim_modelo[es_campeon] = TRUE</code> donde no se comparen modelos; agrupar siempre por <code>dim_fecha[semana_inicio]</code> (previsión y simulación están en lunes).</p>
 <p><b>Ojo:</b> un filtro puesto en el panel pero <b>sin ningún valor marcado no filtra nada</b> y las cifras suman las 6 políticas o los 4 modelos. Comprueba que cada filtro muestra "es servicio_calibrado" o "es True" en su cabecera.</p>
@@ -24,7 +24,8 @@ pre{background:#252423;color:#eee;padding:12px;overflow:auto;font-size:13px;bord
 <tr><td>1 · Resumen ejecutivo</td><td><code>dim_politica[tipo]</code> = servicio_calibrado; <code>dim_modelo[es_campeon]</code> = True</td><td>Líneas: <code>semana_inicio</code> en las últimas 16 semanas con datos (filtro avanzado, no relativo)</td></tr>
 <tr><td>2 · Previsión y precisión</td><td>Ninguno de modelo ni de política</td><td>Las 4 tarjetas: <code>es_campeon</code> = True</td></tr>
 <tr><td>3 · Política de pedido y stock</td><td>Ninguno de política</td><td>Tarjeta "Nivel de servicio de ciclo": <code>tipo</code> = servicio_calibrado</td></tr>
-<tr><td>4 · Detalle por SKU</td><td><code>dim_politica[tipo]</code> = servicio_calibrado; <code>dim_modelo[es_campeon]</code> = True; campos de obtener detalles <code>sku_id</code> + <code>tienda_id</code></td><td>Tabla: <code>fact_prevision[tipo]</code> = futuro</td></tr>
+<tr><td>4 · Detalle por SKU</td><td><code>dim_politica[tipo]</code> = servicio_calibrado; <code>dim_modelo[es_campeon]</code> = True; <b>sin</b> campos de obtener detalles</td><td>Tabla: <code>fact_prevision[tipo]</code> = futuro</td></tr>
+<tr><td>Detalle por SKU urgentes (oculta)</td><td>Los mismos dos filtros; campos de obtener detalles <code>sku_id</code> + <code>tienda_id</code></td><td>Tabla: <code>fact_prevision[tipo]</code> = futuro</td></tr>
 </table>
 
 <h2>1 · Resumen ejecutivo</h2>
@@ -88,7 +89,7 @@ pre{background:#252423;color:#eee;padding:12px;overflow:auto;font-size:13px;bord
 </table>
 
 <h2>4 · Detalle por SKU</h2>
-<p class="obj"><b>Objetivo:</b> página de drill-through: qué pasa con un producto-tienda concreto y cuánto pedir.</p>
+<p class="obj"><b>Objetivo:</b> qué pasa con uno o varios productos y cuánto pedir. Hay <b>dos copias</b> de esta página: <b>Detalle por SKU</b> (visible, se filtra con los segmentadores sincronizados, que admiten varios SKU) y <b>Detalle por SKU urgentes</b> (oculta, sin segmentadores, solo se abre con Obtener detalles desde la tabla de la página 1 y vuelve con el botón Atrás). Una página de drill-through visible se queda con el último producto abierto aunque se entre por la pestaña; por eso la de drill-through está oculta.</p>
 <div class="canvas">
  <div class="b h" style="grid-column:1/10"><b>Título Producto</b></div>
  <div class="b s" style="grid-column:10/13"><b>Segmentadores</b>sku_id (búsqueda) · tienda</div>
@@ -101,7 +102,7 @@ pre{background:#252423;color:#eee;padding:12px;overflow:auto;font-size:13px;bord
  <div class="b h" style="grid-column:9/13"><b>Texto</b>categoria · clase_abc · patron_demanda</div>
 </div>
 <table><tr><th>Visual nativo</th><th>Medidas / campos</th><th>Filtros / segmentaciones</th></tr>
-<tr><td>Tarjeta ×4</td><td><code>Stock disponible (uds)</code>, <code>Días de cobertura</code> (formato <code>0,0 "días"</code>), <code>Pedido recomendado (uds)</code>, <code>Estado</code></td><td>Filtros de página <code>tipo</code> = servicio_calibrado y <code>es_campeon</code> = True; campos de obtener detalles <code>dim_producto[sku_id]</code> + <code>dim_tienda[tienda_id]</code></td></tr>
+<tr><td>Tarjeta ×4</td><td><code>Stock disponible (uds)</code>, <code>Días de cobertura</code> (formato <code>0,0 "días"</code>), <code>Pedido recomendado (uds)</code>, <code>Estado</code></td><td>Filtros de página <code>tipo</code> = servicio_calibrado y <code>es_campeon</code> = True. Solo en la página de urgentes: campos de obtener detalles <code>dim_producto[sku_id]</code> + <code>dim_tienda[tienda_id]</code></td></tr>
 <tr><td>Gráfico de líneas</td><td>Eje <code>semana_inicio</code>; <code>Real backtest</code> ("Vendido"), <code>Previsión P50</code> ("Lo más probable"), <code>Previsión P95 (un SKU)</code> ("Para ir seguros"), que solo se dibuja cuando hay un producto elegido: con varios SKU queda en blanco, porque la suma de los P95 de cada producto (unos 50 k frente a 30 k del P50) no es el P95 del total. Como banda: Formato → Barras de error en <code>Previsión P50</code>, límite superior <code>Previsión P95 (un SKU)</code>, límite inferior <code>Previsión P50</code>, estilo "Área". Si no, basta con una tercera línea</td><td>Campeón (solo lightgbm tiene P95)</td></tr>
 <tr><td>Tabla</td><td><code>semana_inicio</code>, <code>Previsión P50</code> ("Lo más probable"), <code>Previsión P95</code> titulada "P95 suma SKU" (con varios productos es la suma de sus P95)</td><td><code>fact_prevision[tipo]</code> = "futuro"</td></tr>
 <tr><td>Tarjeta multifila</td><td><code>categoria</code>, <code>clase_abc</code>, <code>patron_demanda</code>, <code>precio_medio</code></td><td>Usar una tarjeta multifila, no cuadros de texto: un cuadro de texto no cambia con el producto. Borrar los cuadros de texto vacíos</td></tr>
@@ -110,7 +111,8 @@ pre{background:#252423;color:#eee;padding:12px;overflow:auto;font-size:13px;bord
 
 <h2>Consejos de interacción</h2>
 <div class="tip"><ul>
-<li><b>Drill-through:</b> en la página 4, añade <code>dim_producto[sku_id]</code> y <code>dim_tienda[tienda_id]</code> al pozo "Obtener detalles" y deja activado "Mantener todos los filtros". Desde cualquier tabla o barra: clic derecho → Obtener detalles. Power BI crea el botón "Atrás" solo.</li>
+<li><b>Drill-through:</b> en la página oculta "Detalle por SKU urgentes", añade <code>dim_producto[sku_id]</code> y <code>dim_tienda[tienda_id]</code> al pozo "Obtener detalles" y deja activado "Mantener todos los filtros". Desde la tabla de la página 1: clic derecho → Obtener detalles. Power BI crea el botón "Atrás" solo. Ocultar la página (clic derecho en la pestaña → Ocultar página) evita que se quede con el último producto cuando se entra por la pestaña.</li>
+<li><b>Segmentadores sincronizados</b> (Ver → Sincronizar segmentaciones): Tienda, Categoría y SKU en todas las páginas salvo la de urgentes.</li>
 <li><b>Tooltips de página:</b> crea una página pequeña (tamaño "Información sobre herramientas") con <code>WAPE</code>, <code>Sesgo</code>, <code>Cobertura P90</code> y asígnala a las barras de modelo; otra con <code>Fill rate</code> y <code>Ventas perdidas ($)</code> para la dispersión de políticas.</li>
 <li><b>Marcadores:</b> dos marcadores en la página 3 ("Servicio 95 % vs Regla simple" / "Todas las políticas") con un navegador de marcadores nativo.</li>
 <li><b>Interacciones:</b> en Formato → Editar interacciones, evita que las tarjetas de KPI filtren los gráficos de comparación.</li>

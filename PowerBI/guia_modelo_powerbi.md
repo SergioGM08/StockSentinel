@@ -204,10 +204,10 @@ Con la política "Servicio 95 %" salen 34.536 unidades a pedir y 1 SKU en riesgo
 El informe está pensado para una persona de operaciones, no para un analista. Hay tres reglas:
 
 - **El título de cada página dice la conclusión** ("Este lunes toca pedir 34.536 unidades…"), no el tema. Es un título dinámico calculado con una medida, así que cambia con los datos.
-- **Se usa lenguaje de negocio**: "acierto de la previsión", "clientes bien atendidos" o "productos urgentes" en lugar de WAPE, fill rate o P95. Los términos técnicos solo aparecen en la página 5.
+- **Se usa lenguaje de negocio**: "acierto de la previsión", "clientes bien atendidos" o "productos urgentes" en lugar de WAPE, fill rate o P95. Los términos técnicos (WAPE, fill rate, P95) se explican en la ayuda de cada tarjeta (medidas `Ayuda …`, al pasar el ratón o en el icono "?").
 - **Pocos visuales y grandes**: 3 o 4 tarjetas y 1 o 2 visuales por página.
 
-Borrador visual: https://claude.ai/artifact/Lf3DFfnDZgPJo7CCuFosDv
+Diseño visual de cada página, con sus filtros: [guia_vistas_powerbi.html](guia_vistas_powerbi.html).
 
 ### 5.0 Lo que hay que añadir al modelo antes de empezar
 
@@ -289,8 +289,16 @@ Título Qué pedir =
 [Productos urgentes] & " productos se agotan antes de que llegue el pedido: pídelos primero"
 
 Título Producto =
-SELECTEDVALUE ( dim_producto[sku_id] ) & " en " & SELECTEDVALUE ( dim_tienda[tienda_id] )
-    & ": esperamos vender unas " & FORMAT ( [Previsión próximas semanas (media)], "#,0" ) & " unidades por semana"
+VAR n = DISTINCTCOUNT ( dim_producto[sku_id] )
+VAR prod =
+    SWITCH ( TRUE (),
+        ISFILTERED ( dim_producto[sku_id] ) = FALSE (), "Todos los productos",
+        n = 1, SELECTEDVALUE ( dim_producto[sku_id] ),
+        n & " productos" )
+VAR tienda = SELECTEDVALUE ( dim_tienda[tienda_id], "todas las tiendas" )
+RETURN
+    prod & " en " & tienda & ": esperamos vender unas "
+        & FORMAT ( [Previsión próximas semanas (media)], "#,0" ) & " unidades por semana"
 
 Título Por qué =
 "Con el método recomendado tenemos el mismo servicio con $"
@@ -307,44 +315,25 @@ Cómo poner un título dinámico: selecciona el visual, ve a **Formato → Gener
 - **Al pasar el ratón por la tarjeta:** arrastra la medida `Ayuda …` al pozo **Información sobre herramientas** del visual.
 - **En el icono "?" del encabezado:** Formato → General → Iconos del encabezado → activa **Ayuda**, y en su texto pulsa **fx** → Valor del campo → la medida `Ayuda …` (si tu versión no muestra **fx** ahí, usa el pozo de información sobre herramientas).
 
-Política por defecto: en las páginas 1 y 2, en lugar de un segmentador de política, pon un **filtro de página** `dim_politica[tipo] = "servicio_calibrado"`. El usuario de operaciones no tiene que elegir método.
+Política por defecto: en las páginas 1 y 4 (y en la de urgentes), en lugar de un segmentador de política, pon un **filtro de página** `dim_politica[tipo] = "servicio_calibrado"`. El usuario de operaciones no tiene que elegir método.
 
-### Página 1 · Esta semana
-- **Titular:** `Título Esta semana`. Debajo, una frase fija: "Las ventas se mantienen estables…".
-- **4 tarjetas:** `Pedido recomendado ($)` (subtítulo con las unidades), `Productos urgentes` (en rojo), `Clientes bien atendidos (de 100)` (verde) y `Acierto (de 10)` (filtro es_campeon = TRUE).
-- **Líneas:** "Ventas semanales y lo que esperamos vender". Eje `semana_inicio`, valores `Real backtest` (renómbralo en el visual como "Vendido") y `Previsión P50` ("Previsto"). Filtro: modelo campeón y últimas 16 semanas.
-- **Cuadro de texto "Qué hacer hoy"** con 3 pasos. El primero lleva un botón de navegación a la página 2.
-- Segmentadores: solo tienda y categoría.
+### Las páginas del informe
 
-### Página 2 · Qué pedir
-- **Titular:** `Título Qué pedir`.
-- **4 tarjetas:** `Productos urgentes` (rojo), `Productos pronto` (ámbar), `Productos bien` (verde) y `Pedido recomendado ($)`.
-- **Una sola tabla**, con columnas renombradas: Estado (`Estado`, con fondo de color por regla de texto), Producto (`sku_id`), Tienda, "Tienes ahora" (`Stock disponible (uds)`), "Te dura" (`Días de cobertura`, formato `0,0 "días"`), "Pide" (`Pedido recomendado (uds)`) y "Cuesta" (`Pedido recomendado ($)`). Ordénala por "Te dura" ascendente.
-- Comprobación: 23 urgentes, 560 pronto y 909 bien con el método recomendado.
+El informe final tiene **cuatro páginas visibles y una oculta**. El detalle de cada visual y de sus filtros está en [guia_vistas_powerbi.html](guia_vistas_powerbi.html).
 
-### Página 3 · Qué esperamos vender
-- **Titular:** `Título Producto`. Segmentadores: producto (con búsqueda y selección única) y tienda. El modelo va fijado con un filtro de página (campeón), sin segmentador.
-- **Líneas con banda:** "Vendido" (`Real backtest`), "Lo más probable" (`Previsión P50`) y "Rango probable", que es una banda entre P50 y P95 (medida `Previsión P95 (un SKU)`, carpeta 2 Precisión, que devuelve `Previsión P95` = `SUM(prev_p95)` solo cuando hay un único `sku_id` en contexto y deja la línea en blanco con varios: sumar el P95 de muchos productos no da el P95 del total, sale muy por encima). En Power BI, usa el área de error del gráfico de líneas o un área apilada. Sombrea las semanas futuras.
-- **Tabla "Próximas 4 semanas":** columnas "Lo más probable" (P50) y "Para ir seguros" (P95), con filtro `tipo = "futuro"`. Con todos los productos, la columna P95 es la **suma** del P95 de cada SKU (en el informe se titula "P95 suma SKU"), no un P95 del total.
-- **Texto "Sobre este producto"**, con la categoría, el grupo ABC y si sus ventas son regulares (`patron_demanda`) explicados en una frase.
+| Página | Titular (medida) | Qué responde |
+|---|---|---|
+| 1 · Resumen ejecutivo | `Título Esta semana` | Cuánto pedir este lunes, acierto, fill rate, productos urgentes y la tabla de los que están a punto de agotarse |
+| 2 · Previsión y precisión | `Título Fiabilidad` | WAPE, mejora frente a la media móvil, sesgo y cobertura P90; WAPE por modelo y por horizonte |
+| 3 · Política de pedido y stock | `Título Por qué` | Stock, servicio y coste de las 6 políticas; ahorro frente a la regla simple al mismo servicio |
+| 4 · Detalle por SKU | `Título Producto` | Cualquier producto y tienda, elegidos con segmentadores (admiten varios SKU): ventas, P50, P95, stock y pedido |
+| Detalle por SKU urgentes (oculta) | `Título Producto` | La misma vista, pero solo se abre con **Obtener detalles** desde la tabla de la página 1 |
 
-### Página 4 · Por qué pedimos así
-- **Titular:** `Título Por qué`.
-- **3 tarjetas:** `Ahorro de stock vs método anterior ($)`, `Ahorro vs regla simple ($)` (como "Ahorro al año") y `Semanas sin agotar (de 100)` con el método recomendado.
-- **3 visuales con las mismas 4 opciones** (filtra `Nombre operaciones` a Método recomendado, Método anterior, Pedir solo lo previsto y Máximo servicio; P80 y P90 se quedan fuera):
-  - Barras "Dinero parado en almacén": `Dinero parado en almacén ($)`.
-  - Barras "Coste al año: almacenaje + ventas perdidas": `Coste total política ($)`.
-  - Tabla "Semanas sin agotar un producto": `Semanas sin agotar (de 100)`.
-- Resalta "Método recomendado" en azul y deja el resto en gris (formato condicional por `Nombre operaciones`).
+Reglas de navegación:
 
-### Página 5 · Fiabilidad y detalle técnico
-- **Titular:** `Título Fiabilidad`.
-- **Barras "Acierto de cada método":** eje `dim_modelo[Nombre operaciones]`, valor `Acierto de la previsión`. Previsión actual 69,4 %, Media de 4 semanas 65,6 %, Método estacional 60,0 % y Repetir el año pasado 44,9 %.
-- **Barras "Acierto según la antelación":** eje `horizonte_semanas` (renombra los valores a "1 semana antes"…), valor `Acierto de la previsión`, filtro campeón. Salen 73,5 %, 70,0 %, 67,9 % y 66,3 %.
-- **Tabla "Para analistas"** con la equivalencia de términos: acierto = 1 − WAPE, clientes bien atendidos = fill rate, semanas sin agotar = servicio de ciclo, lo más probable / para ir seguros = P50 / P95, método recomendado = Servicio 95 %, método anterior = regla simple, máximo servicio = mínimo coste, productos urgentes = tienda-SKU con cobertura menor que 7 días. Es la única página con vocabulario técnico.
-- Las medidas técnicas (WAPE, sesgo, cobertura P90, etc.) siguen en el modelo. Ponlas en **tooltips** de esta página si quieres el detalle sin cargar la vista.
-
----
+- **Por qué hay dos páginas de detalle.** Una página de drill-through visible se queda con el último producto que se abrió desde la tabla, aunque luego se entre por la pestaña. Por eso la de urgentes está **oculta**: solo se llega con clic derecho → Obtener detalles, siempre con el producto elegido, y se vuelve con el botón Atrás. La página 4 visible no tiene campos en "Obtener detalles" y se filtra solo con sus segmentadores.
+- **Segmentadores sincronizados** (Tienda, Categoría, SKU) en todas las páginas salvo en la de urgentes, que no tiene segmentadores: su filtro viene del drill-through.
+- **La línea P95 solo se dibuja con un producto elegido** (`Previsión P95 (un SKU)`), porque la suma de los P95 de varios productos no es el P95 del total. La leyenda del gráfico lo avisa.
 
 ## 6. Trampas habituales (resumen)
 
@@ -365,7 +354,7 @@ Política por defecto: en las páginas 1 y 2, en lugar de un segmentador de pol�
 
 Si después de tocar algo dudas, crea una tabla con `dim_politica[etiqueta]` y las medidas de política. Con "Servicio 95 %" debe salir **96,3 % de servicio de ciclo, 98,3 % de fill rate, 119,2 k$ de stock medio y 64,7 k$ de coste total** (son las cifras `control_p95` de `output/powerbi/_metadata.json`). En precisión, lightgbm debe dar **30,6 % de WAPE**. Si no salen esas cifras, revisa los filtros del visual o de la página.
 
-En el informe de 4 páginas (`guia_vistas_powerbi.html`), con los filtros bien puestos deben salir: **pedido recomendado $71,6 k / 34.536 uds, 23 productos urgentes, stock disponible 64.376 uds, fill rate 98,3 %, servicio de ciclo 96,3 %, WAPE 30,6 % y mejora frente a la media móvil +11 %**.
+En el informe (`guia_vistas_powerbi.html`), con los filtros bien puestos deben salir: **pedido recomendado $71,6 k / 34.536 uds, 23 productos urgentes, stock disponible 64.376 uds, fill rate 98,3 %, servicio de ciclo 96,3 %, WAPE 30,6 % y mejora frente a la media móvil +11 %**.
 
 ## 8. Actualizar los datos
 
@@ -373,4 +362,3 @@ En el informe de 4 páginas (`guia_vistas_powerbi.html`), con los filtros bien p
 2. En Power BI: **Inicio → Actualizar**.
 3. Si mueves la carpeta del proyecto, cambia el parámetro **RutaPowerBI** en Transformar datos → Administrar parámetros.
 
-Documento de diseño completo: https://claude.ai/artifact/DUrbn89zuj3ujLpdwKeC1W
