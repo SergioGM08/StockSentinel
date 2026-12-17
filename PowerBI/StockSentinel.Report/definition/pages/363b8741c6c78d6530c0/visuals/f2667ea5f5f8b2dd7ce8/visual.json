@@ -2,8 +2,8 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
   "name": "f2667ea5f5f8b2dd7ce8",
   "position": {
-    "x": 493.92446633825938,
-    "y": 198.62068965517241,
+    "x": 1448.9804772234272,
+    "y": 199.13232104121474,
     "z": 5000,
     "height": 150,
     "width": 450,
@@ -62,10 +62,30 @@
                   "Value": "'center'"
                 }
               }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "30D"
+                }
+              }
             }
           },
           "selector": {
             "id": "default"
+          }
+        }
+      ],
+      "layout": [
+        {
+          "properties": {
+            "calloutSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "50D"
+                }
+              }
+            }
           }
         }
       ]
