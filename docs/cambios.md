@@ -6,6 +6,31 @@ cosa.
 
 ---
 
+## 2026-12-17 · Informe más limpio, estudio de modelos y documentación del informe
+
+### Resumen
+
+Cambios técnicos y de documentación antes de publicar el proyecto. No cambia ningún
+dato ni ninguna cifra de control.
+
+- **Filtros del informe.** Se quitan los filtros de página vacíos. En la página 2 el
+  gráfico "WAPE por antelación" lleva su propio filtro `es_campeon = True`, porque la
+  página no fija el modelo y sin él mezclaba los 4 (ahora 26,5 % a 1 semana →
+  33,7 % a 4).
+- **Nombres legibles.** Nueva columna calculada `dim_modelo[Nombre modelo]`
+  (LightGBM, Media móvil 4 sem., Holt-Winters, Naive estacional) para el eje de las
+  barras de la página 2. En la página 3 las barras y la matriz usan `etiqueta` y la
+  matriz ya no tiene fila de total, que sumaba políticas que no se pueden sumar.
+- **Apertura.** El informe se abre en la página 1 (Resumen ejecutivo).
+- **Documentación.** Se borra `PowerBI/pasos_arreglo_filtros.md` (pasos ya
+  aplicados). El README y las guías describen el informe real de 4 páginas y cómo
+  abrir el `.pbip`. Nuevos `docs/estudio_modelos.md` (por qué cada modelo, resultados
+  y ventajas e inconvenientes) y `docs/informe_powerbi.md` (qué hace cada visual y
+  qué historia cuenta), en español e inglés. `CLAUDE.md` nombra la media móvil de 4
+  semanas como cuarto modelo de referencia.
+
+---
+
 ## 2026-12-15 · Lectura de la P95, títulos de tarjetas y proyecto .pbip
 
 ### Resumen
