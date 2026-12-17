@@ -195,7 +195,7 @@ Todas estas medidas miran **solo la última fecha de pedido**, aunque haya un fi
 | Días de cobertura | stock_disponible / demanda_diaria_p50 |
 | SKU en riesgo (< plazo) | Número de productos con días de cobertura < 7 × lead time, es decir, que no aguantan hasta que llegue el pedido |
 
-Con la política "Servicio 95 %" salen 34.536 unidades a pedir y 1 SKU en riesgo.
+Con la política "Servicio 95 %" salen 34.536 unidades a pedir y 1 SKU en riesgo (cuenta productos sumando las 3 tiendas). La tarjeta de la página 1 usa en su lugar `Productos urgentes`, que cuenta combinaciones tienda-SKU con menos de 7 días de stock: 23.
 
 ---
 
@@ -224,7 +224,16 @@ Reglas de diseño:
 **Columnas calculadas con nombres legibles** (para ejes y leyendas):
 
 ```DAX
--- en dim_modelo
+-- en dim_modelo: nombres de los modelos, para el eje de barras de la página 2
+Nombre modelo =
+SWITCH ( dim_modelo[modelo],
+    "naive_estacional", "Naive estacional",
+    "media_movil_4", "Media móvil 4 sem.",
+    "holt_winters", "Holt-Winters",
+    "lightgbm", "LightGBM",
+    dim_modelo[modelo] )
+
+-- en dim_modelo: nombres en lenguaje de negocio (disponibles, no usados en el informe actual)
 Nombre operaciones =
 SWITCH ( dim_modelo[modelo],
     "lightgbm", "Previsión actual",

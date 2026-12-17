@@ -110,11 +110,11 @@ pre{background:#252423;color:#eee;padding:12px;overflow:auto;font-size:13px;bord
 
 <h2>Interacción y posibles mejoras</h2>
 <div class="tip"><ul>
-<li><b>Drill-through:</b> en la página 4, añade <code>dim_producto[sku_id]</code> y <code>dim_tienda[tienda_id]</code> al pozo "Obtener detalles" y deja activado "Mantener todos los filtros". Desde cualquier tabla o barra: clic derecho → Obtener detalles. Power BI crea el botón "Atrás" solo.</li>
+<li><b>Drill-through:</b> en la página 4, añade <code>dim_producto[sku_id]</code> y <code>dim_tienda[tienda_id]</code> al pozo "Obtener detalles" y deja activado "Mantener todos los filtros". Funciona desde cualquier visual que muestre el SKU (clic derecho → Obtener detalles); hoy ninguno de las páginas 1-3 lo muestra, así que el producto se elige con los segmentadores de la página 4. Power BI crea el botón "Atrás" solo.</li>
 <li><b>Tooltips de página:</b> crea una página pequeña (tamaño "Información sobre herramientas") con <code>WAPE</code>, <code>Sesgo</code>, <code>Cobertura P90</code> y asígnala a las barras de modelo; otra con <code>Fill rate</code> y <code>Ventas perdidas ($)</code> para la dispersión de políticas.</li>
 <li><b>Marcadores:</b> dos marcadores en la página 3 ("Servicio 95 % vs Regla simple" / "Todas las políticas") con un navegador de marcadores nativo.</li>
 <li><b>Interacciones:</b> en Formato → Editar interacciones, evita que las tarjetas de KPI filtren los gráficos de comparación.</li>
-<li><b>Botón de navegación</b> en el resumen hacia la página de política o la lista de SKU.</li>
+<li><b>Botón de navegación</b> en el resumen hacia la página de política.</li>
 <li><b>Color:</b> política objetivo y campeón en azul, resto en gris (formato condicional por <code>es_objetivo</code> / <code>es_campeon</code>).</li>
 </ul></div>
 
