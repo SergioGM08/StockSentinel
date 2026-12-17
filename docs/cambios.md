@@ -6,6 +6,33 @@ cosa.
 
 ---
 
+## 2026-12-17 · Página de detalle oculta y documentación final
+
+### Resumen
+
+Últimos retoques antes de publicar el repositorio. No cambia ningún dato ni
+ninguna cifra de control.
+
+- **Dos páginas de detalle.** La página de drill-through visible se quedaba con el
+  último producto abierto desde la tabla aunque luego se entrara por la pestaña. Ahora
+  hay una página **Detalle por SKU urgentes**, oculta, a la que solo se llega con
+  Obtener detalles desde la tabla de la página 1 (y se vuelve con Atrás), y una página
+  **Detalle por SKU** visible, sin drill-through, que se filtra con los segmentadores.
+- **Segmentadores sincronizados** (Tienda, Categoría, SKU) en todas las páginas salvo
+  en la de urgentes. En Detalle por SKU se pueden elegir varios productos: el título
+  lo dice ("N productos en…") y la leyenda avisa de que la línea P95 solo aparece con
+  un producto.
+- **Documentación.** El README y la sección 5 de `PowerBI/guia_modelo_powerbi.md`
+  describían un diseño antiguo de 5 páginas; ahora describen el informe real. Se
+  quitan los enlaces a borradores privados y se añade cómo abrir el `.pbip` en otro
+  equipo (parámetro `RutaPowerBI`).
+- **`.gitignore`**: se excluye `.claude/worktrees/` (copias de trabajo temporales).
+- **Comparación de modelos en el README**: apartado con la idea y la matemática de
+  los 4 modelos y sus resultados, y gráfico nuevo `docs/img/prevision_modelos.png`
+  (`python -m src.prevision.graficos`, a partir de los CSV de `output/prevision/`).
+
+---
+
 ## 2026-12-15 · Lectura de la P95, títulos de tarjetas y proyecto .pbip
 
 ### Resumen
