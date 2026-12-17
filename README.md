@@ -7,9 +7,7 @@
 ![Power BI](https://img.shields.io/badge/Power%20BI-PBIP-F2C811?logo=powerbi&logoColor=black)
 ![Tests](https://img.shields.io/badge/tests-pytest-0A9EDC?logo=pytest&logoColor=white)
 
-<!-- GIF o captura principal del informe: guardar en docs/img/ y quitar el comentario.
 ![Informe de StockSentinel](docs/img/informe_demo.gif)
--->
 
 ---
 
@@ -162,12 +160,10 @@ Desde la tabla de productos urgentes de la página 1, **clic derecho → Obtener
 detalles** abre ese producto en una página de detalle oculta, y el botón Atrás
 devuelve al resumen.
 
-<!-- CAPTURAS: guardar en docs/img/ con estos nombres y quitar el comentario.
 ![Página 1 · Resumen ejecutivo](docs/img/informe_1_resumen.png)
 ![Página 2 · Previsión y precisión](docs/img/informe_2_prevision.png)
 ![Página 3 · Política de pedido y stock](docs/img/informe_3_politica.png)
 ![Página 4 · Detalle por SKU](docs/img/informe_4_detalle_sku.png)
--->
 
 **Abrir el informe.** El repositorio guarda el informe como proyecto de Power BI
 (`PowerBI/StockSentinel.pbip`, en texto: JSON y TMDL), sin los datos importados.
@@ -440,7 +436,10 @@ report is in Spanish.
 From the urgent products table on page 1, **right-click → Drill through** opens
 that product on a hidden detail page, and the Back button returns to the summary.
 
-<!-- SCREENSHOTS: same images as in the Spanish section. -->
+![Page 1 · Executive summary](docs/img/informe_1_resumen.png)
+![Page 2 · Forecast and accuracy](docs/img/informe_2_prevision.png)
+![Page 3 · Ordering policy and stock](docs/img/informe_3_politica.png)
+![Page 4 · SKU detail](docs/img/informe_4_detalle_sku.png)
 
 **Opening the report.** The repository stores the report as a Power BI project
 (`PowerBI/StockSentinel.pbip`, plain text: JSON and TMDL) without the imported data.
