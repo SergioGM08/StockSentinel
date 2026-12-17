@@ -4,8 +4,5 @@
   "displayName": "Previsión y precisión",
   "displayOption": "FitToPage",
   "height": 1080,
-  "width": 1920,
-  "filterConfig": {
-    "filterSortOrder": "Custom"
-  }
+  "width": 1920
 }

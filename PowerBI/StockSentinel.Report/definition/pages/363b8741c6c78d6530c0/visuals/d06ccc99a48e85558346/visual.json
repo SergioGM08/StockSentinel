@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "_Medidas.Pedido recomendado ($)",
-              "nativeQueryRef": "Pedido recomendado ($)"
+              "nativeQueryRef": "Pedido recomendado ($)",
+              "displayName": "Pedido recomendado ($)"
             }
           ]
         },
@@ -105,6 +106,13 @@
                   "Value": "'center'"
                 }
               }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "30D"
+                }
+              }
             }
           },
           "selector": {
@@ -172,6 +180,13 @@
               "expr": {
                 "Literal": {
                   "Value": "true"
+                }
+              }
+            },
+            "calloutSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "50D"
                 }
               }
             }
@@ -270,5 +285,51 @@
       ]
     },
     "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "db33ec47a4dc4d0147c0",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Medidas"
+              }
+            },
+            "Property": "Pedido recomendado ($)"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "e400c5f60ccec0bb91e2",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Medidas"
+              }
+            },
+            "Property": "Ayuda Pedido recomendado ($)"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "8b3eb32300d7639c0668",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Medidas"
+              }
+            },
+            "Property": "Ayuda Pedido recomendado (uds)"
+          }
+        },
+        "type": "Advanced"
+      }
+    ]
   }
 }

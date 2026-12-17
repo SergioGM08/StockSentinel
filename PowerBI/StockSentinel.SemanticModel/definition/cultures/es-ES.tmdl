@@ -4923,6 +4923,16 @@ cultureInfo es-ES
 			          "real backtest": {
 			            "State": "Generated"
 			          }
+			        },
+			        {
+			          "Ventas reales": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
 			        }
 			      ]
 			    },
@@ -5511,6 +5521,16 @@ cultureInfo es-ES
 			            "State": "Generated",
 			            "Weight": 0.75
 			          }
+			        },
+			        {
+			          "Pedido": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
 			        }
 			      ]
 			    },
@@ -5577,6 +5597,16 @@ cultureInfo es-ES
 			              "Agent": "Thesaurus"
 			            },
 			            "Weight": 0.605
+			          }
+			        },
+			        {
+			          "Stock": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
 			          }
 			        }
 			      ]
@@ -6482,9 +6512,185 @@ cultureInfo es-ES
 			          }
 			        }
 			      ]
+			    },
+			    "entity__medida.color_stock_vs_servicio": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "_Medidas",
+			          "ConceptualProperty": "Color stock vs servicio"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "color stock vs servicio": {
+			            "State": "Generated"
+			          }
+			        },
+			        {
+			          "color inventory vs servicio": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.599
+			          }
+			        }
+			      ]
+			    },
+			    "entity__medida.ultima_fecha_real": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "_Medidas",
+			          "ConceptualProperty": "Ultima fecha real"
+			        }
+			      },
+			      "State": "Generated",
+			      "Visibility": {
+			        "Value": "Hidden"
+			      },
+			      "Terms": [
+			        {
+			          "ultima fecha real": {
+			            "State": "Generated"
+			          }
+			        }
+			      ],
+			      "SemanticType": "Time"
+			    },
+			    "entity__medida.previsión_pasado": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "_Medidas",
+			          "ConceptualProperty": "Previsión (pasado)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "previsión (pasado)": {
+			            "State": "Generated"
+			          }
+			        },
+			        {
+			          "previsión": {
+			            "State": "Generated",
+			            "Weight": 0.75
+			          }
+			        },
+			        {
+			          "Previsión P50 (pasado)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "entity__medida.previsión_futuro": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "_Medidas",
+			          "ConceptualProperty": "Previsión (futuro)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "previsión (futuro)": {
+			            "State": "Generated"
+			          }
+			        },
+			        {
+			          "previsión": {
+			            "State": "Generated",
+			            "Weight": 0.75
+			          }
+			        },
+			        {
+			          "Previsión P50 (futuro)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
 			    }
 			  },
 			  "Relationships": {
+			    "fact_prevision_fecha_origen_me_has_fact_prevision_fecha_origen_día": {
+			      "Binding": {
+			        "ConceptualEntity": "fact_prevision"
+			      },
+			      "State": "Generated",
+			      "Roles": {
+			        "fact_prevision.fecha_origen.me": {
+			          "Target": {
+			            "Entity": "fact_prevision.fecha_origen.me"
+			          }
+			        },
+			        "fact_prevision.fecha_origen.día": {
+			          "Target": {
+			            "Entity": "fact_prevision.fecha_origen.día"
+			          }
+			        }
+			      },
+			      "Phrasings": [
+			        {
+			          "Attribute": {
+			            "Subject": {
+			              "Role": "fact_prevision.fecha_origen.me"
+			            },
+			            "Object": {
+			              "Role": "fact_prevision.fecha_origen.día"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "me_have_días"
+			        },
+			        {
+			          "Attribute": {
+			            "Subject": {
+			              "Role": "fact_prevision.fecha_origen.día"
+			            },
+			            "Object": {
+			              "Role": "fact_prevision.fecha_origen.me"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "días_have_me"
+			        },
+			        {
+			          "Preposition": {
+			            "Subject": {
+			              "Role": "fact_prevision.fecha_origen.día"
+			            },
+			            "Prepositions": [
+			              {
+			                "in": {
+			                  "State": "Generated"
+			                }
+			              }
+			            ],
+			            "Object": {
+			              "Role": "fact_prevision.fecha_origen.me"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "días_are_in_me"
+			        }
+			      ]
+			    },
 			    "fact_prevision_fecha_origen_trimestre_has_fact_prevision_fecha_origen_me": {
 			      "Binding": {
 			        "ConceptualEntity": "fact_prevision"
@@ -7515,6 +7721,171 @@ cultureInfo es-ES
 			          "State": "Generated",
 			          "Weight": 0.99,
 			          "ID": "dim_fechas_have_fact_pedidos"
+			        }
+			      ]
+			    },
+			    "fact_prevision_has_entity__medida_previsión_futuro": {
+			      "Binding": {
+			        "ConceptualEntity": "fact_prevision"
+			      },
+			      "State": "Generated",
+			      "Roles": {
+			        "fact_prevision": {
+			          "Target": {
+			            "Entity": "fact_prevision"
+			          }
+			        },
+			        "entity__medida.previsión_futuro": {
+			          "Target": {
+			            "Entity": "entity__medida.previsión_futuro"
+			          }
+			        }
+			      },
+			      "Phrasings": [
+			        {
+			          "Attribute": {
+			            "Subject": {
+			              "Role": "fact_prevision"
+			            },
+			            "Object": {
+			              "Role": "entity__medida.previsión_futuro"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "fact_previsions_have_previsión_futuro"
+			        }
+			      ]
+			    },
+			    "dim_fecha_has_entity__medida_previsión_futuro": {
+			      "Binding": {
+			        "ConceptualEntity": "dim_fecha"
+			      },
+			      "State": "Generated",
+			      "Roles": {
+			        "dim_fecha": {
+			          "Target": {
+			            "Entity": "dim_fecha"
+			          }
+			        },
+			        "entity__medida.previsión_futuro": {
+			          "Target": {
+			            "Entity": "entity__medida.previsión_futuro"
+			          }
+			        }
+			      },
+			      "Phrasings": [
+			        {
+			          "Attribute": {
+			            "Subject": {
+			              "Role": "dim_fecha"
+			            },
+			            "Object": {
+			              "Role": "entity__medida.previsión_futuro"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "dim_fechas_have_previsión_futuro"
+			        }
+			      ]
+			    },
+			    "fact_prevision_has_entity__medida_previsión_pasado": {
+			      "Binding": {
+			        "ConceptualEntity": "fact_prevision"
+			      },
+			      "State": "Generated",
+			      "Roles": {
+			        "fact_prevision": {
+			          "Target": {
+			            "Entity": "fact_prevision"
+			          }
+			        },
+			        "entity__medida.previsión_pasado": {
+			          "Target": {
+			            "Entity": "entity__medida.previsión_pasado"
+			          }
+			        }
+			      },
+			      "Phrasings": [
+			        {
+			          "Attribute": {
+			            "Subject": {
+			              "Role": "fact_prevision"
+			            },
+			            "Object": {
+			              "Role": "entity__medida.previsión_pasado"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "fact_previsions_have_previsión_pasado"
+			        }
+			      ]
+			    },
+			    "dim_fecha_has_entity__medida_previsión_pasado": {
+			      "Binding": {
+			        "ConceptualEntity": "dim_fecha"
+			      },
+			      "State": "Generated",
+			      "Roles": {
+			        "dim_fecha": {
+			          "Target": {
+			            "Entity": "dim_fecha"
+			          }
+			        },
+			        "entity__medida.previsión_pasado": {
+			          "Target": {
+			            "Entity": "entity__medida.previsión_pasado"
+			          }
+			        }
+			      },
+			      "Phrasings": [
+			        {
+			          "Attribute": {
+			            "Subject": {
+			              "Role": "dim_fecha"
+			            },
+			            "Object": {
+			              "Role": "entity__medida.previsión_pasado"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "dim_fechas_have_previsión_pasado"
+			        }
+			      ]
+			    },
+			    "fact_simulacion_stock_has_entity__medida_color_stock_vs_servicio": {
+			      "Binding": {
+			        "ConceptualEntity": "fact_simulacion_stock"
+			      },
+			      "State": "Generated",
+			      "Roles": {
+			        "fact_simulacion_stock": {
+			          "Target": {
+			            "Entity": "fact_simulacion_stock"
+			          }
+			        },
+			        "entity__medida.color_stock_vs_servicio": {
+			          "Target": {
+			            "Entity": "entity__medida.color_stock_vs_servicio"
+			          }
+			        }
+			      },
+			      "Phrasings": [
+			        {
+			          "Attribute": {
+			            "Subject": {
+			              "Role": "fact_simulacion_stock"
+			            },
+			            "Object": {
+			              "Role": "entity__medida.color_stock_vs_servicio"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "fact_simulacion_stocks_have_color_stock_vs_servicio"
 			        }
 			      ]
 			    },
@@ -12993,72 +13364,6 @@ cultureInfo es-ES
 			          "State": "Generated",
 			          "Weight": 0.99,
 			          "ID": "dim_fechas_have_fechas"
-			        }
-			      ]
-			    },
-			    "fact_prevision_fecha_origen_me_has_fact_prevision_fecha_origen_día": {
-			      "Binding": {
-			        "ConceptualEntity": "fact_prevision"
-			      },
-			      "State": "Generated",
-			      "Roles": {
-			        "fact_prevision.fecha_origen.me": {
-			          "Target": {
-			            "Entity": "fact_prevision.fecha_origen.me"
-			          }
-			        },
-			        "fact_prevision.fecha_origen.día": {
-			          "Target": {
-			            "Entity": "fact_prevision.fecha_origen.día"
-			          }
-			        }
-			      },
-			      "Phrasings": [
-			        {
-			          "Attribute": {
-			            "Subject": {
-			              "Role": "fact_prevision.fecha_origen.me"
-			            },
-			            "Object": {
-			              "Role": "fact_prevision.fecha_origen.día"
-			            }
-			          },
-			          "State": "Generated",
-			          "Weight": 0.99,
-			          "ID": "me_have_días"
-			        },
-			        {
-			          "Attribute": {
-			            "Subject": {
-			              "Role": "fact_prevision.fecha_origen.día"
-			            },
-			            "Object": {
-			              "Role": "fact_prevision.fecha_origen.me"
-			            }
-			          },
-			          "State": "Generated",
-			          "Weight": 0.99,
-			          "ID": "días_have_me"
-			        },
-			        {
-			          "Preposition": {
-			            "Subject": {
-			              "Role": "fact_prevision.fecha_origen.día"
-			            },
-			            "Prepositions": [
-			              {
-			                "in": {
-			                  "State": "Generated"
-			                }
-			              }
-			            ],
-			            "Object": {
-			              "Role": "fact_prevision.fecha_origen.me"
-			            }
-			          },
-			          "State": "Generated",
-			          "Weight": 0.99,
-			          "ID": "días_are_in_me"
 			        }
 			      ]
 			    }

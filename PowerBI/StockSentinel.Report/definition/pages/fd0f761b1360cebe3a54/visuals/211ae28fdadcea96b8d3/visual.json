@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
   "name": "211ae28fdadcea96b8d3",
   "position": {
-    "x": 1012.0197044334975,
-    "y": 381.47783251231527,
+    "x": 1011.7520215633423,
+    "y": 381.67115902964957,
     "z": 5000,
-    "height": 444.53201970443348,
-    "width": 887.487684729064,
+    "height": 424.366576819407,
+    "width": 887.54716981132071,
     "tabOrder": 5000
   },
   "visual": {
@@ -131,6 +131,46 @@
             }
           }
         }
+      ],
+      "dataPoint": [
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "ThemeDataColor": {
+                      "ColorId": 9,
+                      "Percent": 0
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "_Medidas.Margen perdido ($)"
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "ThemeDataColor": {
+                      "ColorId": 2,
+                      "Percent": 0.4
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "_Medidas.Coste de mantenimiento ($)"
+          }
+        }
       ]
     },
     "visualContainerObjects": {
@@ -148,6 +188,32 @@
               "expr": {
                 "Literal": {
                   "Value": "'BottomRight'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "title": [
+        {
+          "properties": {
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Desglose del coste: almacenaje vs. ventas perdidas'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
                 }
               }
             }

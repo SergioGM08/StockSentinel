@@ -308,8 +308,17 @@ table _Medidas
 		lineageTag: e6a46098-95d1-48d6-b2c8-716a07af83a8
 
 	measure 'Título Producto' =
-			SELECTEDVALUE ( dim_producto[sku_id], "Elige un producto" ) & " en " & SELECTEDVALUE ( dim_tienda[tienda_id], "todas las tiendas" )
-			    & ": esperamos vender unas " & FORMAT ( [Previsión próximas semanas (media)], "#,0" ) & " unidades por semana"
+			
+			VAR n = DISTINCTCOUNT ( dim_producto[sku_id] )
+			VAR prod =
+			    SWITCH ( TRUE (),
+			        ISFILTERED ( dim_producto[sku_id] ) = FALSE (), "Todos los productos",
+			        n = 1, SELECTEDVALUE ( dim_producto[sku_id] ),
+			        n & " productos" )
+			VAR tienda = SELECTEDVALUE ( dim_tienda[tienda_id], "todas las tiendas" )
+			RETURN
+			    prod & " en " & tienda & ": esperamos vender unas "
+			        & FORMAT ( [Previsión próximas semanas (media)], "#,0" ) & " unidades por semana"
 		displayFolder: 5 Operaciones\Títulos
 		lineageTag: e8875a79-f958-465f-90f5-847ef91cb673
 
@@ -420,6 +429,41 @@ table _Medidas
 		formatString: #,0
 		displayFolder: 2 Precisión
 		lineageTag: 2eae3d58-2e8a-46a2-b2ef-9537e04065e6
+
+	/// Color de las burbujas del gráfico Inversión en stock vs. nivel de servicio: verde si el nivel de servicio de ciclo llega al 95 %, gris si no.
+	measure 'Color stock vs servicio' = IF ( [Nivel de servicio de ciclo] >= 0.95, "#1B7F79", "#666666" )
+		displayFolder: 7 Colores
+		lineageTag: b79fcba6-a8b9-4829-b3b3-a77b9ce5987a
+
+	/// Primer día de la última semana con real de backtest, según los filtros de producto, tienda y modelo (ignora los filtros de fecha).
+	measure 'Ultima fecha real' =
+			VAR _k =
+			    CALCULATE (
+			        MAX ( fact_prevision[semana_key] ),
+			        REMOVEFILTERS ( dim_fecha ),
+			        fact_prevision[tipo] = "backtest"
+			    )
+			RETURN LOOKUPVALUE ( dim_fecha[semana_inicio], dim_fecha[fecha_key], _k )
+		formatString: dd/mm/yyyy
+		isHidden
+		displayFolder: 2 Precisión
+		lineageTag: 513bca43-a5fc-421f-a550-6cc3e979a344
+
+	/// Previsión P50 hasta la última semana con real (línea continua).
+	measure 'Previsión (pasado)' =
+			VAR _ult = [Ultima fecha real]
+			RETURN IF ( MAX ( dim_fecha[semana_inicio] ) <= _ult, [Previsión P50] )
+		formatString: #,0
+		displayFolder: 2 Precisión
+		lineageTag: f67c856a-98f8-466e-a3a9-792579d6ac06
+
+	/// Previsión P50 desde la última semana con real (línea discontinua). Comparte esa semana con Previsión (pasado) para que las líneas se unan.
+	measure 'Previsión (futuro)' =
+			VAR _ult = [Ultima fecha real]
+			RETURN IF ( MAX ( dim_fecha[semana_inicio] ) >= _ult, [Previsión P50] )
+		formatString: #,0
+		displayFolder: 2 Precisión
+		lineageTag: 3c8a074c-1a7a-4ff0-9447-29405e781025
 
 	column oculta
 		isHidden
