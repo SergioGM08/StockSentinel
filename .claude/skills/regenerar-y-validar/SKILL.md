@@ -32,7 +32,11 @@ Si `.venv` no existe, créalo antes: `python -m venv .venv` y
    - Si no están y no se ha tocado `src/datos/`: sáltalo y dilo
      (`data/procesado/` es determinista y ya está generado).
 
-3. **Previsión** (backtest, ≈5-8 min): `$PY -m src.prevision.ejecutar_backtest`
+3. **Previsión** (backtest, ≈5-8 min):
+   ```bash
+   $PY -m src.prevision.ejecutar_backtest
+   $PY -m src.prevision.graficos
+   ```
 
 4. **Política de pedido** (≈1-2 min):
    ```bash
