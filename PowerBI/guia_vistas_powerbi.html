@@ -16,7 +16,7 @@ pre{background:#252423;color:#eee;padding:12px;overflow:auto;font-size:13px;bord
 .leg span{display:inline-block;padding:2px 8px;margin-right:6px;font-size:12px;border:1px dashed}
 </style></head><body><main>
 <h1>StockSentinel · Vistas en Power BI</h1>
-<p class="sub">Documentación del informe · 4 páginas · solo visuales nativos · nombres reales de <code>guia_modelo_powerbi.md</code> (tablas, columnas y medidas de <code>_Medidas</code>). El informe (<code>PowerBI/StockSentinel.pbip</code>) se abre en la página 1 · Resumen ejecutivo.</p>
+<p class="sub">4 páginas visibles y 1 oculta de detalle · solo visuales nativos · nombres reales de <code>guia_modelo_powerbi.md</code> (tablas, columnas y medidas de <code>_Medidas</code>).</p>
 <p class="leg"><span class="h" style="background:#dff3e4;border-color:#2e8b57">Titular / texto</span><span style="background:#fff3d6;border-color:#e0a100">Tarjeta / KPI</span><span style="background:#e8f1fb;border-color:#118dff">Gráfico / tabla</span><span style="background:#eee;border-color:#888">Segmentador</span></p>
 <p><b>Reglas generales:</b> lienzo 16:9; filtro de página <code>dim_politica[tipo] = "servicio_calibrado"</code> donde no se comparen políticas; <code>dim_modelo[es_campeon] = TRUE</code> donde no se comparen modelos; agrupar siempre por <code>dim_fecha[semana_inicio]</code> (previsión y simulación están en lunes).</p>
 <p><b>Ojo:</b> un filtro puesto en el panel pero <b>sin ningún valor marcado no filtra nada</b> y las cifras suman las 6 políticas o los 4 modelos. Comprueba que cada filtro muestra "es servicio_calibrado" o "es True" en su cabecera.</p>
@@ -24,7 +24,8 @@ pre{background:#252423;color:#eee;padding:12px;overflow:auto;font-size:13px;bord
 <tr><td>1 · Resumen ejecutivo</td><td><code>dim_politica[tipo]</code> = servicio_calibrado; <code>dim_modelo[es_campeon]</code> = True</td><td>Líneas: <code>semana_inicio</code> en las últimas 16 semanas con datos (filtro avanzado, no relativo)</td></tr>
 <tr><td>2 · Previsión y precisión</td><td>Ninguno de modelo ni de política</td><td>Las 4 tarjetas: <code>es_campeon</code> = True</td></tr>
 <tr><td>3 · Política de pedido y stock</td><td>Ninguno de política</td><td>Tarjeta "Nivel de servicio de ciclo": <code>tipo</code> = servicio_calibrado</td></tr>
-<tr><td>4 · Detalle por SKU</td><td><code>dim_politica[tipo]</code> = servicio_calibrado; <code>dim_modelo[es_campeon]</code> = True; campos de obtener detalles <code>sku_id</code> + <code>tienda_id</code></td><td>Tabla: <code>fact_prevision[tipo]</code> = futuro</td></tr>
+<tr><td>4 · Detalle por SKU</td><td><code>dim_politica[tipo]</code> = servicio_calibrado; <code>dim_modelo[es_campeon]</code> = True; <b>sin</b> campos de obtener detalles</td><td>Tabla: <code>fact_prevision[tipo]</code> = futuro</td></tr>
+<tr><td>Detalle por SKU urgentes (oculta)</td><td>Los mismos dos filtros; campos de obtener detalles <code>sku_id</code> + <code>tienda_id</code></td><td>Tabla: <code>fact_prevision[tipo]</code> = futuro</td></tr>
 </table>
 
 <h2>1 · Resumen ejecutivo</h2>
@@ -62,8 +63,8 @@ pre{background:#252423;color:#eee;padding:12px;overflow:auto;font-size:13px;bord
 </div>
 <table><tr><th>Visual nativo</th><th>Medidas / campos</th><th>Filtros / segmentaciones</th></tr>
 <tr><td>Tarjeta ×4</td><td><code>WAPE</code>, <code>Mejora vs media móvil</code>, <code>Sesgo</code>, <code>Cobertura P90</code></td><td><code>es_campeon</code> = TRUE (filtro de visual en cada tarjeta; no como filtro de página)</td></tr>
-<tr><td>Gráfico de barras agrupadas</td><td>Eje con el nombre legible del modelo, la columna calculada <code>dim_modelo[Nombre modelo]</code> (LightGBM, Media móvil 4 sem., Holt-Winters, Naive estacional), no el nombre interno <code>modelo</code>; valor <code>WAPE</code>; ordenar ascendente; formato condicional azul si campeón</td><td>Sin filtro de modelo (compara los 4)</td></tr>
-<tr><td>Gráfico de líneas</td><td>Eje <code>fact_prevision[horizonte_semanas]</code>; valor <code>WAPE</code>; filtro de objeto visual <code>es_campeon</code> = True</td><td>Error crece 26,5 % → 33,7 % en lightgbm</td></tr>
+<tr><td>Gráfico de barras agrupadas</td><td>Eje <code>dim_modelo[Nombre modelo]</code> (LightGBM, Media móvil 4 sem., Holt-Winters, Naive estacional); valor <code>WAPE</code>; ordenar ascendente; formato condicional azul si campeón</td><td>Sin filtro de modelo (compara los 4)</td></tr>
+<tr><td>Gráfico de líneas</td><td>Eje <code>fact_prevision[horizonte_semanas]</code>; valor <code>WAPE</code></td><td>Filtro de visual <code>es_campeon</code> = True (la página no fija el modelo). Error crece 26,5 % → 33,7 % en lightgbm</td></tr>
 <tr><td>Matriz (alternativa)</td><td>Filas <code>modelo</code>; valores <code>WAPE</code>, <code>Sesgo</code>, <code>WAPE media móvil</code>, <code>Mejora vs naive</code></td><td>Mostrar en tooltip o en página de detalle</td></tr>
 <tr><td>Segmentador</td><td><code>dim_tienda[tienda_id]</code>, <code>dim_producto[categoria]</code>, <code>dim_producto[patron_demanda]</code></td><td>No poner segmentador de política aquí (no filtra)</td></tr>
 </table>
@@ -76,19 +77,19 @@ pre{background:#252423;color:#eee;padding:12px;overflow:auto;font-size:13px;bord
  <div class="b t" style="grid-column:5/9"><b>Ahorro vs regla simple ($)</b></div>
  <div class="b t" style="grid-column:9/13"><b>Nivel de servicio de ciclo</b></div>
  <div class="b" style="grid-column:1/7;grid-row:span 2"><b>Dispersión</b>Stock medio ($) vs Nivel de servicio de ciclo, burbuja por política</div>
- <div class="b" style="grid-column:7/13;grid-row:span 2"><b>Barras apiladas</b>Coste de mantenimiento + Margen perdido por política</div>
+ <div class="b" style="grid-column:7/13;grid-row:span 2"><b>Columnas apiladas</b>Coste de mantenimiento + Margen perdido por política</div>
  <div class="b" style="grid-column:1/13"><b>Matriz</b> políticas × KPI (servicio, fill rate, stock, coste, ahorro)</div>
 </div>
 <table><tr><th>Visual nativo</th><th>Medidas / campos</th><th>Filtros / segmentaciones</th></tr>
 <tr><td>Tarjeta ×3</td><td><code>Ahorro de stock vs método anterior ($)</code>, <code>Ahorro vs regla simple ($)</code>, <code>Nivel de servicio de ciclo</code></td><td>"Nivel de servicio de ciclo" y "Ahorro vs regla simple ($)": filtro de visual <code>dim_politica[tipo]</code> = servicio_calibrado, y el nombre del campo en el visual acaba en "(política calibrada)" para que se vea sin abrir el filtro. Sin filtro, "Ahorro vs regla simple" suma las 6 políticas y da −$670 k (con el filtro, $19 k). "Ahorro de stock vs método anterior" ya fija las políticas dentro de la medida. Sin filtro de política en la página</td></tr>
 <tr><td>Gráfico de dispersión</td><td>Detalles <code>dim_politica[etiqueta]</code>; X <code>Stock medio ($)</code>; Y <code>Nivel de servicio de ciclo</code>; tamaño <code>Coste total política ($)</code>; línea constante Y = 0,95</td><td>Las 6 políticas (curva servicio–stock)</td></tr>
-<tr><td>Barras apiladas</td><td>Eje <code>dim_politica[etiqueta]</code> (no <code>tipo</code>, que repite nombres internos); valores <code>Coste de mantenimiento ($)</code> + <code>Margen perdido ($)</code></td><td>Opción: segmentador <code>categoria</code></td></tr>
-<tr><td>Matriz</td><td>Filas <code>dim_politica[etiqueta]</code> (no <code>tipo</code>, que muestra nombres internos); valores <code>Nivel de servicio de ciclo</code>, <code>Fill rate</code>, <code>Stock medio ($)</code>, <code>Coste total política ($)</code>, <code>Sobrecoste vs mínimo coste ($)</code>, <code>Ahorro vs regla simple ($)</code></td><td>Formato condicional (barras de datos en coste)</td></tr>
+<tr><td>Columnas apiladas</td><td>Eje <code>dim_politica[etiqueta]</code> (no <code>tipo</code>, que repite nombres internos); valores <code>Coste de mantenimiento ($)</code> + <code>Margen perdido ($)</code></td><td>Opción: segmentador <code>categoria</code></td></tr>
+<tr><td>Matriz</td><td>Filas <code>etiqueta</code>; valores <code>Nivel de servicio de ciclo</code>, <code>Fill rate</code>, <code>Stock medio ($)</code>, <code>Coste total política ($)</code>, <code>Sobrecoste vs mínimo coste ($)</code>, <code>Ahorro vs regla simple ($)</code></td><td>Formato condicional (barras de datos en coste)</td></tr>
 <tr><td>Gráfico de líneas (opcional)</td><td>Eje <code>semana_inicio</code>; <code>Stock medio ($)</code>; leyenda <code>etiqueta</code></td><td>Filtrar a Servicio 95 % vs Regla simple</td></tr>
 </table>
 
 <h2>4 · Detalle por SKU</h2>
-<p class="obj"><b>Objetivo:</b> página de drill-through: qué pasa con un producto-tienda concreto y cuánto pedir.</p>
+<p class="obj"><b>Objetivo:</b> qué pasa con uno o varios productos y cuánto pedir. Hay <b>dos copias</b> de esta página: <b>Detalle por SKU</b> (visible, se filtra con los segmentadores sincronizados, que admiten varios SKU) y <b>Detalle por SKU urgentes</b> (oculta, sin segmentadores, solo se abre con Obtener detalles desde la tabla de la página 1 y vuelve con el botón Atrás). Una página de drill-through visible se queda con el último producto abierto aunque se entre por la pestaña; por eso la de drill-through está oculta.</p>
 <div class="canvas">
  <div class="b h" style="grid-column:1/10"><b>Título Producto</b></div>
  <div class="b s" style="grid-column:10/13"><b>Segmentadores</b>sku_id (búsqueda) · tienda</div>
@@ -101,20 +102,21 @@ pre{background:#252423;color:#eee;padding:12px;overflow:auto;font-size:13px;bord
  <div class="b h" style="grid-column:9/13"><b>Texto</b>categoria · clase_abc · patron_demanda</div>
 </div>
 <table><tr><th>Visual nativo</th><th>Medidas / campos</th><th>Filtros / segmentaciones</th></tr>
-<tr><td>Tarjeta ×4</td><td><code>Stock disponible (uds)</code>, <code>Días de cobertura</code> (formato <code>0,0 "días"</code>), <code>Pedido recomendado (uds)</code>, <code>Estado</code></td><td>Filtros de página <code>tipo</code> = servicio_calibrado y <code>es_campeon</code> = True; campos de obtener detalles <code>dim_producto[sku_id]</code> + <code>dim_tienda[tienda_id]</code></td></tr>
+<tr><td>Tarjeta ×4</td><td><code>Stock disponible (uds)</code>, <code>Días de cobertura</code> (formato <code>0,0 "días"</code>), <code>Pedido recomendado (uds)</code>, <code>Estado</code></td><td>Filtros de página <code>tipo</code> = servicio_calibrado y <code>es_campeon</code> = True. Solo en la página de urgentes: campos de obtener detalles <code>dim_producto[sku_id]</code> + <code>dim_tienda[tienda_id]</code></td></tr>
 <tr><td>Gráfico de líneas</td><td>Eje <code>semana_inicio</code>; <code>Real backtest</code> ("Vendido"), <code>Previsión P50</code> ("Lo más probable"), <code>Previsión P95 (un SKU)</code> ("Para ir seguros"), que solo se dibuja cuando hay un producto elegido: con varios SKU queda en blanco, porque la suma de los P95 de cada producto (unos 50 k frente a 30 k del P50) no es el P95 del total. Como banda: Formato → Barras de error en <code>Previsión P50</code>, límite superior <code>Previsión P95 (un SKU)</code>, límite inferior <code>Previsión P50</code>, estilo "Área". Si no, basta con una tercera línea</td><td>Campeón (solo lightgbm tiene P95)</td></tr>
 <tr><td>Tabla</td><td><code>semana_inicio</code>, <code>Previsión P50</code> ("Lo más probable"), <code>Previsión P95</code> titulada "P95 suma SKU" (con varios productos es la suma de sus P95)</td><td><code>fact_prevision[tipo]</code> = "futuro"</td></tr>
-<tr><td>Tabla</td><td><code>categoria</code>, <code>clase_abc</code>, <code>patron_demanda</code>, <code>precio_medio</code></td><td>Una tabla y no un cuadro de texto: un cuadro de texto no cambia con el producto</td></tr>
-<tr><td>Origen del drill-through (opcional, en otra página)</td><td><code>Estado</code>, <code>sku_id</code>, <code>tienda_id</code>, <code>Stock disponible (uds)</code>, <code>Días de cobertura</code>, <code>Pedido recomendado (uds)</code>, <code>Pedido recomendado ($)</code></td><td>Ordenar por días de cobertura ascendente; clic derecho → Obtener detalles</td></tr>
+<tr><td>Tarjeta multifila</td><td><code>categoria</code>, <code>clase_abc</code>, <code>patron_demanda</code>, <code>precio_medio</code></td><td>Usar una tarjeta multifila, no cuadros de texto: un cuadro de texto no cambia con el producto. Borrar los cuadros de texto vacíos</td></tr>
+<tr><td>Tabla en página de lista (origen)</td><td><code>Estado</code>, <code>sku_id</code>, <code>tienda_id</code>, <code>Stock disponible (uds)</code>, <code>Días de cobertura</code>, <code>Pedido recomendado (uds)</code>, <code>Pedido recomendado ($)</code></td><td>Ordenar por días de cobertura ascendente; clic derecho → Obtener detalles</td></tr>
 </table>
 
-<h2>Interacción y posibles mejoras</h2>
+<h2>Consejos de interacción</h2>
 <div class="tip"><ul>
-<li><b>Drill-through:</b> en la página 4, añade <code>dim_producto[sku_id]</code> y <code>dim_tienda[tienda_id]</code> al pozo "Obtener detalles" y deja activado "Mantener todos los filtros". Funciona desde cualquier visual que muestre el SKU (clic derecho → Obtener detalles); hoy ninguno de las páginas 1-3 lo muestra, así que el producto se elige con los segmentadores de la página 4. Power BI crea el botón "Atrás" solo.</li>
+<li><b>Drill-through:</b> en la página oculta "Detalle por SKU urgentes", añade <code>dim_producto[sku_id]</code> y <code>dim_tienda[tienda_id]</code> al pozo "Obtener detalles" y deja activado "Mantener todos los filtros". Desde la tabla de la página 1: clic derecho → Obtener detalles. Power BI crea el botón "Atrás" solo. Ocultar la página (clic derecho en la pestaña → Ocultar página) evita que se quede con el último producto cuando se entra por la pestaña.</li>
+<li><b>Segmentadores sincronizados</b> (Ver → Sincronizar segmentaciones): Tienda, Categoría y SKU en todas las páginas salvo la de urgentes.</li>
 <li><b>Tooltips de página:</b> crea una página pequeña (tamaño "Información sobre herramientas") con <code>WAPE</code>, <code>Sesgo</code>, <code>Cobertura P90</code> y asígnala a las barras de modelo; otra con <code>Fill rate</code> y <code>Ventas perdidas ($)</code> para la dispersión de políticas.</li>
 <li><b>Marcadores:</b> dos marcadores en la página 3 ("Servicio 95 % vs Regla simple" / "Todas las políticas") con un navegador de marcadores nativo.</li>
 <li><b>Interacciones:</b> en Formato → Editar interacciones, evita que las tarjetas de KPI filtren los gráficos de comparación.</li>
-<li><b>Botón de navegación</b> en el resumen hacia la página de política.</li>
+<li><b>Botón de navegación</b> en el resumen hacia la página de política o la lista de SKU.</li>
 <li><b>Color:</b> política objetivo y campeón en azul, resto en gris (formato condicional por <code>es_objetivo</code> / <code>es_campeon</code>).</li>
 </ul></div>
 
