@@ -1,4 +1,4 @@
-Required Notice: Copyright 2026 SergioGM08 (https://github.com/SergioGM08/StockSentinel)
+Required Notice: Copyright 2026 Sergio González Montero (https://github.com/SergioGM08/StockSentinel)
 
 # PolyForm Noncommercial License 1.0.0
 
