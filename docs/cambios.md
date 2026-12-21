@@ -6,6 +6,16 @@ cosa.
 
 ---
 
+## 2026-12-22 · Licencia PolyForm Noncommercial
+
+El repositorio era público pero no tenía licencia. Se añade `LICENSE.md` con
+PolyForm Noncommercial 1.0.0 y un apartado en el README: se puede ver, probar y
+modificar sin fines comerciales, y el uso comercial necesita una licencia aparte del
+autor. Se descartan MIT (cualquiera podría venderlo) y AGPL-3.0 (una empresa podría
+usarlo internamente sin pagar). No cambia ninguna cifra.
+
+---
+
 ## 2026-12-17 · Página de detalle oculta y documentación final
 
 ### Resumen

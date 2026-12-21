@@ -3,6 +3,7 @@ name = "stocksentinel"
 version = "0.1.0"
 description = "Previsión de demanda y optimización de stock para comercio pequeño (porfolio)."
 requires-python = ">=3.12"
+license = "PolyForm-Noncommercial-1.0.0"
 
 # --- Ruff: formato y reglas de estilo ------------------------------------------
 # Lo ejecuta el hook de Claude Code (.claude/hooks/ruff_hook.py) tras cada

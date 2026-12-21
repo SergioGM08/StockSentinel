@@ -6,6 +6,7 @@
 ![LightGBM](https://img.shields.io/badge/LightGBM-cuantiles-2E8B57)
 ![Power BI](https://img.shields.io/badge/Power%20BI-PBIP-F2C811?logo=powerbi&logoColor=black)
 ![Tests](https://img.shields.io/badge/tests-pytest-0A9EDC?logo=pytest&logoColor=white)
+[![Licencia: PolyForm Noncommercial](https://img.shields.io/badge/licencia-PolyForm%20Noncommercial-6E40C9)](LICENSE.md)
 
 ![Informe de StockSentinel](docs/img/informe_demo.gif)
 
@@ -285,6 +286,19 @@ mientras que aquí se prevén semanas de 1.500 series y se mide con WAPE.
 
 Python 3.12 · pandas · statsmodels · LightGBM · scikit-learn · pytest · ruff · Power BI
 
+### Licencia
+
+Código disponible bajo la licencia [PolyForm Noncommercial 1.0.0](LICENSE.md): puedes
+verlo, probarlo y modificarlo para fines no comerciales (estudio, investigación,
+proyectos personales).
+
+**El uso comercial necesita una licencia aparte**, también si es para uso interno de
+una empresa o para dar servicio a un cliente. Si te interesa, contacta conmigo a
+través de mi [perfil de GitHub](https://github.com/SergioGM08).
+
+La licencia cubre el código, el informe y la documentación de este proyecto. Los datos
+M5 y las librerías de terceros conservan sus propias condiciones.
+
 ---
 
 ## English
@@ -561,3 +575,16 @@ competition forecasts daily sales for all 30,490 series and uses another metric
 ### Tech stack
 
 Python 3.12 · pandas · statsmodels · LightGBM · scikit-learn · pytest · ruff · Power BI
+
+### License
+
+Source available under the [PolyForm Noncommercial License 1.0.0](LICENSE.md): you can
+read, try and modify it for noncommercial purposes (study, research, personal
+projects).
+
+**Commercial use requires a separate license**, including internal use within a
+company or providing a service to a client. If you are interested, contact me through
+my [GitHub profile](https://github.com/SergioGM08).
+
+The license covers this project's code, report and documentation. The M5 data and
+third-party libraries keep their own terms.
