@@ -234,8 +234,9 @@ las cifras esperadas.
 - Tests: `python -m pytest tests`
 - Estilo: `ruff format .` y `ruff check .` (configuración en `pyproject.toml`)
 
-Con Claude Code, la skill `regenerar-y-validar` hace los pasos 2-5, pasa los tests y
-compara las cifras de control con la ejecución anterior.
+Para comparar las cifras de control con las de una ejecución anterior, guarda antes
+una copia de `output/powerbi/_metadata.json` y pásala como argumento a
+`python -m src.exportar.comparar_control`.
 
 ### Estructura
 
@@ -252,7 +253,7 @@ output/prevision/  # métricas del backtest
 output/politica/   # comparación de políticas
 output/powerbi/    # modelo en estrella para Power BI
 PowerBI/           # informe (.pbip) y guías del modelo y de las páginas
-.claude/           # hook de ruff y skill regenerar-y-validar (Claude Code)
+.claude/           # hook de ruff (Claude Code)
 docs/              # metodología, decisiones y registro de cambios
 ```
 
@@ -524,8 +525,9 @@ reference for the expected figures.
 - Tests: `python -m pytest tests`
 - Style: `ruff format .` and `ruff check .` (settings in `pyproject.toml`)
 
-With Claude Code, the `regenerar-y-validar` skill runs steps 2-5, runs the tests
-and compares the control figures with the previous run.
+To compare the control figures with a previous run, first save a copy of
+`output/powerbi/_metadata.json` and pass it as an argument to
+`python -m src.exportar.comparar_control`.
 
 ### Structure
 
@@ -542,7 +544,7 @@ output/prevision/  # backtest metrics
 output/politica/   # policy comparison
 output/powerbi/    # star schema for Power BI
 PowerBI/           # report (.pbip) and model and page guides
-.claude/           # ruff hook and regenerar-y-validar skill (Claude Code)
+.claude/           # ruff hook (Claude Code)
 docs/              # methodology, decisions and change log
 ```
 

@@ -11,8 +11,7 @@ python -m src.politica.ejecutar   # entrena, simula y exporta (≈1-2 min)
 python -m src.politica.graficos   # genera docs/img/politica_*.png
 ```
 
-Para regenerarlo todo y comprobar las cifras de control, usa la skill de Claude Code
-`regenerar-y-validar`. Historial de correcciones: [cambios.md](cambios.md).
+Para regenerarlo todo, sigue los pasos de ejecución del [README](../README.md). Historial de correcciones: [cambios.md](cambios.md).
 
 Lee los Parquet de `data/procesado/`. Dependencias: `numpy`, `pandas`, `scipy`, `lightgbm`, `pyarrow` y `matplotlib`.
 

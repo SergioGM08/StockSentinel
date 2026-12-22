@@ -367,7 +367,7 @@ En el informe (`guia_vistas_powerbi.html`), con los filtros bien puestos deben s
 
 ## 8. Actualizar los datos
 
-1. Con Claude Code, usa la skill **regenerar-y-validar**: ejecuta en orden datos, previsión, política y exportación, y compara las cifras de control con la ejecución anterior. A mano: `src/prevision`, `src/politica` y `python -m src.exportar.ejecutar`. Este último escribe `output/powerbi/` y falla si los KPI calculados con las fórmulas DAX no cuadran con la simulación.
+1. Ejecuta en orden los pasos de datos, previsión, política y exportación del README. El último, `python -m src.exportar.ejecutar`, escribe `output/powerbi/` y falla si los KPI calculados con las fórmulas DAX no cuadran con la simulación.
 2. En Power BI: **Inicio → Actualizar**.
 3. Si mueves la carpeta del proyecto, cambia el parámetro **RutaPowerBI** en Transformar datos → Administrar parámetros.
 

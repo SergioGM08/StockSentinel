@@ -45,10 +45,10 @@ docs/              # explicaciones y decisiones (docs/cambios.md = registro de c
 - Parquet en `output/powerbi/` con el modelo en estrella acordado (fact_ventas, fact_prevision, fact_simulacion_stock, fact_pedido y dimensiones).
 
 ## Después de tocar código
-- Usar siempre la skill **`regenerar-y-validar`** (`.claude/skills/regenerar-y-validar/SKILL.md`) tras cambiar algo en `src/` o en los supuestos: regenera datos, previsión, política y exportación, y compara las cifras de control con el `_metadata.json` anterior.
+- Usar siempre la skill local de regeneración y validación (está en `.claude/skills/`, es privada y no se versiona) tras cambiar algo en `src/` o en los supuestos: regenera datos, previsión, política y exportación, y compara las cifras de control con el `_metadata.json` anterior.
 - Si las cifras cambian a propósito, documentarlo en `docs/cambios.md` y actualizar las cifras de control de `PowerBI/guia_modelo_powerbi.md`.
 
 ## Git
 - Commits pequeños con mensaje en español en imperativo.
-- No subir `data/raw/` ni `.venv/`.
+- No subir `data/raw/`, `.venv/` ni las skills (`.claude/skills/`).
 - Preguntar siempre antes de hacer push.

@@ -246,10 +246,8 @@ módulos los importan.
   `pyproject.toml`; `ruff` añadido a `requirements.txt`. Se ha formateado todo el
   código una vez y se han corregido los avisos (lambdas dentro de bucles, `zip`
   sin `strict`).
-* **Skill `regenerar-y-validar`** (`.claude/skills/regenerar-y-validar/SKILL.md`):
-  ejecuta en orden datos, backtest de previsión, política y exportación, pasa los
-  tests y compara las cifras de control con la ejecución anterior
-  (`python -m src.exportar.comparar_control`).
+* **Comparación de cifras de control** (`python -m src.exportar.comparar_control`):
+  compara las de la ejecución actual con las de una anterior.
 * **Control cruzado en la exportación:** `src/exportar` recalcula los KPI de la
   política objetivo con las fórmulas de las medidas DAX y **falla** si no coinciden
   con los de la simulación (antes comparaba con cifras escritas a mano).

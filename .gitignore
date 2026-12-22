@@ -16,11 +16,14 @@ __pycache__/
 # (descargar_m5.py y preparar_m5.py), así que no se versionan.
 data/
 
+# Skills de Claude Code: son privadas y no se publican
+.claude/skills/
+
 # Salidas pesadas en Parquet: se regeneran con el pipeline. Sí se versionan los
 # CSV de métricas y los _metadata*.json, que son pequeños y sirven de cifras de control.
 output/**/*.parquet
 
-# Copia temporal de la skill regenerar-y-validar
+# Copia temporal de las cifras de control anteriores
 output/powerbi/_metadata_anterior.json
 
 # Informe de Power BI (~30 MB, lleva los datos importados). Se añadirá cuando
